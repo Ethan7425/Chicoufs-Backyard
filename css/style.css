@@ -1,0 +1,1032 @@
+/* ==========================================================================
+   La Backyard des Chicoufs — style.css
+   All design tokens and components, copied from the event sheets
+   (reference/backyard-one-page.html wins if the two sheets disagree).
+   Flat, bold, sticker-like. No gradients on text, no blur, no shadows.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Colours */
+  --bg: #101010;
+  --lime: #d4ff3a;          /* small loop, accents, labels, borders */
+  --orange: #ff5a1f;        /* full loop, "Back"/"DES", DNF warning */
+  --offwhite: #f4f1ea;      /* main text, record box border */
+  --text: #e6e2d8;          /* body copy */
+  --muted: #bdb8ab;         /* labels, secondary text */
+  --rule: #333;             /* thin dividers */
+  --ink: #101010;           /* dark text on coloured blocks */
+
+  /* Background dot grid */
+  --dots: radial-gradient(circle at 1px 1px, rgba(212, 255, 58, .12) 1px, transparent 0) 0 0 / 6mm 6mm;
+
+  /* Fonts */
+  --font-head: "Archivo Black", "Arial Black", Impact, sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  /* Type scale (pt values from the sheets) */
+  --fs-title: 36pt;
+  --fs-box-head: 16pt;
+  --fs-body: 11.5pt;
+  --fs-label: 12pt;
+  --fs-big-number: 40pt;
+  --fs-value: 10.5pt;
+  --fs-sticker: 12pt;
+
+  /* Spacing: blocks are stacked with 4 to 6mm gaps */
+  --gap-s: 4mm;
+  --gap: 5mm;
+  --gap-l: 6mm;
+  --pad-box: 4mm 5mm;
+
+  /* Touch */
+  --touch: 56px;            /* minimum touch target */
+
+  /* Motion */
+  --t-fast: 120ms;
+  --t-med: 260ms;
+}
+
+/* --------------------------------------------------------------------------
+   2. Base
+   -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(212, 255, 58, .12) 1px, transparent 0);
+  background-size: 6mm 6mm;
+  background-position: 0 0;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  /* Touch only: no text selection, no callouts, no double-tap zoom */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+
+input, select, textarea { -webkit-user-select: text; user-select: text; }
+
+button, input, select { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* Generic page wrapper */
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--gap) var(--gap-l) var(--gap-l);
+}
+
+/* Vertical stack of blocks with consistent gaps */
+.stack { display: flex; flex-direction: column; gap: var(--gap); }
+.stack-s { display: flex; flex-direction: column; gap: var(--gap-s); }
+.row { display: flex; flex-wrap: wrap; gap: var(--gap-s); align-items: center; }
+
+/* --------------------------------------------------------------------------
+   3. Presents sticker + title
+   -------------------------------------------------------------------------- */
+.presents {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-sticker);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 1.5mm 3mm;
+  transform: rotate(-2deg);
+  margin-bottom: 5mm;           /* never overlaps the title */
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: var(--fs-title);
+  line-height: .92;
+  letter-spacing: -1px;
+  color: var(--offwhite);
+}
+.title .o { color: var(--orange); }
+.title .l { color: var(--lime); }
+.title-sm { font-size: 24pt; }
+
+/* --------------------------------------------------------------------------
+   4. Definition / info box
+   -------------------------------------------------------------------------- */
+.info-box {
+  border: 2px solid var(--lime);
+  padding: var(--pad-box);
+}
+.info-box h2, .info-box h3 {
+  margin: 0 0 2mm;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: var(--fs-box-head);
+  text-transform: uppercase;
+  color: var(--lime);
+  line-height: 1.05;
+}
+.info-box p {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+.info-box p + p { margin-top: 2mm; }
+
+/* Dashed placeholder box ("more info soon") */
+.placeholder-box {
+  border: 2px dashed var(--muted);
+  padding: var(--pad-box);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   5. Section label
+   -------------------------------------------------------------------------- */
+.section-label {
+  margin: 0;
+  padding-top: 2mm;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: var(--fs-label);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-s);
+}
+
+/* --------------------------------------------------------------------------
+   6. Loop cards (small = lime, full = orange)
+   -------------------------------------------------------------------------- */
+.loop-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-s); }
+.loop-card {
+  color: var(--ink);
+  padding: 3mm 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  text-align: left;
+}
+.loop-card.small { background: var(--lime); }
+.loop-card.big { background: var(--orange); }
+.loop-card .lbl {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 9pt;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.loop-card .dist {
+  font-family: var(--font-head);
+  font-size: 26pt;
+  line-height: 1;
+}
+
+/* --------------------------------------------------------------------------
+   7. Sticker tags (off-white / lime / orange, alternating rotations)
+   -------------------------------------------------------------------------- */
+.tag {
+  display: inline-block;
+  padding: 1mm 2.5mm;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 9pt;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--offwhite);
+  transform: rotate(-1.2deg);
+  white-space: nowrap;
+}
+.tag.lime { background: var(--lime); }
+.tag.orange { background: var(--orange); }
+.tag.ghost { background: transparent; color: var(--muted); border: 1px solid var(--muted); }
+.tags > .tag:nth-child(3n + 2), .tag.r2 { transform: rotate(1deg); }
+.tags > .tag:nth-child(3n + 3), .tag.r3 { transform: rotate(.6deg); }
+
+/* --------------------------------------------------------------------------
+   8. Record / stat box
+   -------------------------------------------------------------------------- */
+.record-box {
+  border: 2px solid var(--offwhite);
+  padding: var(--pad-box);
+}
+.record-box .big-number {
+  font-family: var(--font-head);
+  font-size: var(--fs-big-number);
+  line-height: 1;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+.record-box .big-number.orange { color: var(--orange); }
+.record-box .caption {
+  margin-top: 1mm;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 9pt;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stat-rows { margin-top: 3mm; }
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap-s);
+  padding: 1.6mm 0;
+  border-top: 1px solid var(--rule);
+}
+.stat-row .k {
+  font-weight: 800;
+  font-size: 8.5pt;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stat-row .v {
+  font-size: var(--fs-value);
+  font-weight: 600;
+  color: var(--offwhite);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   9. Buttons (touch targets >= 56px, gentle scale on press)
+   -------------------------------------------------------------------------- */
+.btn {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 5mm;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2mm;
+  font-family: var(--font-head);
+  font-size: 13pt;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--ink);
+  background: var(--offwhite);
+  border: 2px solid var(--offwhite);
+  transition: transform var(--t-fast) ease-out;
+}
+.btn:active { transform: scale(.96); }
+a.btn { text-decoration: none; }
+.btn.lime { background: var(--lime); border-color: var(--lime); }
+.btn.orange { background: var(--orange); border-color: var(--orange); }
+.btn.outline { background: transparent; color: var(--offwhite); }
+.btn.outline.lime { color: var(--lime); }
+.btn.outline.orange { color: var(--orange); }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+
+/* Small square toggles in the header (FR/EN, mute) */
+.toggle-group { display: inline-flex; border: 2px solid var(--offwhite); }
+.toggle-group button {
+  min-width: var(--touch);
+  min-height: calc(var(--touch) - 4px);
+  padding: 0 3mm;
+  font-family: var(--font-head);
+  font-size: 12pt;
+  color: var(--offwhite);
+  transition: transform var(--t-fast) ease-out;
+}
+.toggle-group button:active { transform: scale(.94); }
+.toggle-group button[aria-pressed="true"] { background: var(--offwhite); color: var(--ink); }
+
+.icon-btn {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--offwhite);
+  color: var(--offwhite);
+  font-family: var(--font-head);
+  font-size: 11pt;
+  text-transform: uppercase;
+  padding: 0 3mm;
+  text-decoration: none;
+  transition: transform var(--t-fast) ease-out;
+}
+.icon-btn:active { transform: scale(.94); }
+.icon-btn svg { width: 26px; height: 26px; display: block; }
+.icon-btn.off { color: var(--muted); border-color: var(--muted); }
+
+/* --------------------------------------------------------------------------
+   10. Header bar
+   -------------------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+.topbar .brand { display: flex; flex-direction: column; min-width: 0; }
+.topbar .controls { display: flex; gap: var(--gap-s); flex-wrap: wrap; justify-content: flex-end; }
+
+/* --------------------------------------------------------------------------
+   11. Home layout: left rail (clock, legend) + right participants grid
+   -------------------------------------------------------------------------- */
+.home {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) 1fr;
+  gap: var(--gap-l);
+  align-items: start;
+}
+.home .rail { position: static; }
+
+/* Welcome banner (top of the runners column) */
+.welcome {
+  border: 2px solid var(--lime);
+  padding: 4mm 5mm;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5mm;
+  margin-bottom: 2mm;
+}
+.welcome-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 22pt;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.welcome-text { margin: 0; font-size: 13pt; font-weight: 600; color: var(--offwhite); }
+.welcome .tags { display: flex; flex-wrap: wrap; gap: 2mm; }
+.live-box .stat-rows { margin-top: 1mm; }
+.home > *, .org-layout > *, .settings-grid > * { min-width: 0; }
+
+.runner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--gap-s);
+}
+
+/* Participant card (a big tappable button) */
+.runner {
+  position: relative;
+  min-height: 132px;
+  padding: 3mm 3.5mm;
+  border: 2px solid var(--offwhite);
+  background: var(--bg);
+  color: var(--offwhite);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  min-width: 0;
+  transition: transform var(--t-fast) ease-out;
+}
+.runner .tags { display: flex; flex-wrap: wrap; gap: 1.5mm; align-items: flex-start; }
+.runner .tag { white-space: normal; max-width: 100%; }
+.runner:active { transform: scale(.97); }
+.runner .name {
+  font-family: var(--font-head);
+  font-size: 15pt;
+  line-height: 1.02;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.runner .meta {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2mm;
+}
+.runner .loops {
+  font-family: var(--font-head);
+  font-size: 24pt;
+  line-height: .9;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+.runner .loops small {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 7.5pt;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-top: 1mm;
+}
+.runner .timer {
+  text-align: right;
+  font-family: var(--font-head);
+  font-size: 13pt;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.runner .timer small {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 7.5pt;
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 1mm;
+}
+
+/* Status variants */
+.runner.st-ready { border-color: var(--offwhite); }
+.runner.st-running { border-color: var(--orange); }
+.runner.st-resting { border-color: var(--lime); border-style: dashed; }
+.runner.st-resting .timer { color: var(--lime); }
+.runner.st-finished { border-color: var(--lime); background: rgba(212, 255, 58, .08); }
+.runner.st-eliminated, .runner.st-dnf { border-color: var(--rule); color: var(--muted); }
+.runner.st-eliminated .loops, .runner.st-dnf .loops { color: var(--muted); }
+
+/* --------------------------------------------------------------------------
+   12. Slide-in choice panel (arrival flow)
+   -------------------------------------------------------------------------- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(16, 16, 16, .82);
+}
+.sheet {
+  position: fixed;
+  z-index: 41;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(620px, 100%);
+  background: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(212, 255, 58, .12) 1px, transparent 0);
+  background-size: 6mm 6mm;
+  border-left: 2px solid var(--offwhite);
+  padding: var(--gap) var(--gap-l);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  animation: slide-in var(--t-med) ease-out;
+}
+/* Only the panel scrolls while it's open (class set by common.js). */
+html.no-scroll, html.no-scroll body { overflow: hidden; }
+.sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.sheet-backdrop { touch-action: none; }
+
+.sheet .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--gap-s); }
+.sheet .runner-name {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 30pt;
+  line-height: .92;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  color: var(--offwhite);
+  overflow-wrap: anywhere;
+}
+.sheet .question {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 18pt;
+  text-transform: uppercase;
+  color: var(--offwhite);
+  line-height: 1.05;
+}
+.note { margin: 0; color: var(--muted); font-size: var(--fs-body); }
+
+/* The giant ARRIVÉ button */
+.btn-arrive {
+  min-height: 150px;
+  font-size: 40pt;
+  letter-spacing: -1px;
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+/* The three big choices */
+.choice {
+  min-height: 112px;
+  width: 100%;
+  padding: 3mm 5mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-s);
+  color: var(--ink);
+  text-align: left;
+  transition: transform var(--t-fast) ease-out;
+}
+.choice:active { transform: scale(.97); }
+.choice.big { background: var(--orange); }
+.choice.small { background: var(--lime); }
+.choice.dnf { background: var(--offwhite); min-height: 80px; }
+.choice .c-name {
+  font-family: var(--font-head);
+  font-size: 19pt;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.choice .c-dist {
+  font-family: var(--font-head);
+  font-size: 30pt;
+  line-height: 1;
+  white-space: nowrap;
+}
+.choice.selected { outline: 4px solid var(--offwhite); outline-offset: 3px; }
+
+.warn-box {
+  border: 2px solid var(--orange);
+  padding: var(--pad-box);
+}
+.warn-box h3 {
+  margin: 0 0 2mm;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: var(--fs-box-head);
+  color: var(--orange);
+  text-transform: uppercase;
+}
+.warn-box p { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   13. Full-screen countdown
+   -------------------------------------------------------------------------- */
+.countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(212, 255, 58, .12) 1px, transparent 0);
+  background-size: 6mm 6mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  padding: var(--gap-l);
+  text-align: center;
+}
+.countdown .cd-label {
+  font-family: var(--font-head);
+  font-size: 22pt;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.countdown .cd-value {
+  font-family: var(--font-head);
+  font-size: min(34vw, 52vh);
+  line-height: .85;
+  letter-spacing: -4px;
+  color: var(--lime);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.countdown .cd-value.unit { font-size: min(22vw, 40vh); }
+.countdown .cd-value.go { color: var(--orange); font-size: min(20vw, 40vh); }
+.countdown .cd-hint { color: var(--muted); font-weight: 800; font-size: 10pt; letter-spacing: 1px; text-transform: uppercase; }
+
+/* --------------------------------------------------------------------------
+   14. Forms (settings + organiser)
+   -------------------------------------------------------------------------- */
+.field { display: flex; flex-direction: column; gap: 1.5mm; }
+.field > span, .field-label {
+  font-weight: 800;
+  font-size: 8.5pt;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.input {
+  min-height: var(--touch);
+  padding: 0 3mm;
+  background: var(--bg);
+  border: 2px solid var(--offwhite);
+  border-radius: 0;
+  color: var(--offwhite);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14pt;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.input:focus { outline: none; border-color: var(--lime); }
+.input[disabled] { opacity: .4; }
+.input-code {
+  font-family: var(--font-head);
+  font-size: 26pt;
+  letter-spacing: 8px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-s); }
+
+.msg { font-weight: 800; font-size: 10pt; letter-spacing: 1px; text-transform: uppercase; min-height: 1.4em; margin: 0; }
+.msg:empty { display: none; }
+.msg.ok { color: var(--lime); }
+.msg.err { color: var(--orange); }
+
+/* Code prompt (lock screen) */
+.lock {
+  max-width: 460px;
+  margin: 8vh auto 0;
+}
+
+/* --------------------------------------------------------------------------
+   15. Organiser dashboard
+   -------------------------------------------------------------------------- */
+.org-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: var(--gap-l);
+  align-items: start;
+}
+.org-list { display: flex; flex-direction: column; gap: var(--gap-s); }
+.org-row {
+  border: 2px solid var(--rule);
+  padding: 3mm 4mm;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2mm var(--gap-s);
+  align-items: center;
+}
+.org-row .name { font-family: var(--font-head); font-size: 14pt; text-transform: uppercase; color: var(--offwhite); overflow-wrap: anywhere; }
+.org-row .history { grid-column: 1 / -1; }
+.org-row .actions { display: flex; gap: 2mm; flex-wrap: wrap; justify-content: flex-end; }
+.org-row .btn { min-height: var(--touch); font-size: 10.5pt; padding: 0 3.5mm; }
+
+.dep-list { display: flex; flex-wrap: wrap; gap: 2mm; }
+
+.stepper { display: inline-flex; align-items: center; gap: 2mm; }
+.stepper .val { min-width: 2.5em; text-align: center; font-family: var(--font-head); font-size: 22pt; color: var(--lime); }
+
+.hist-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: var(--gap-s);
+  align-items: center;
+  padding: 1.5mm 0;
+  border-top: 1px solid var(--rule);
+}
+.hist-row .n { font-family: var(--font-head); font-size: 14pt; color: var(--offwhite); min-width: 2.2em; }
+.hist-row .when { color: var(--muted); font-weight: 600; }
+.hist-row .btn { font-size: 10pt; padding: 0 3mm; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 2mm; }
+.seg .btn { font-size: 10pt; padding: 0 3mm; }
+.seg .btn[aria-pressed="true"] { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+/* --------------------------------------------------------------------------
+   16. Settings
+   -------------------------------------------------------------------------- */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-l);
+  align-items: start;
+}
+.p-row { display: grid; grid-template-columns: 1fr auto; gap: 2mm; }
+
+/* --------------------------------------------------------------------------
+   16b. Header toggles: A+ and voice
+   -------------------------------------------------------------------------- */
+.icon-btn.on { background: var(--offwhite); color: var(--ink); }
+
+/* A+ : everything 20% bigger (the layout reflows, nothing overlaps) */
+html.big-text body { zoom: 1.2; }
+
+/* --------------------------------------------------------------------------
+   16c. Undo bar (bottom of the main screen, 10 s after an action)
+   -------------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  z-index: 50;                 /* above the sheet, below the countdown */
+  left: 50%;
+  bottom: var(--gap);
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 2 * var(--gap)));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-s);
+  padding: 2mm 2mm 2mm 4mm;
+  background: var(--bg);
+  border: 2px solid var(--lime);
+  color: var(--offwhite);
+  font-weight: 800;
+  font-size: 11pt;
+  animation: toast-in var(--t-med) ease-out;
+}
+.toast .btn { flex: none; }
+@keyframes toast-in { from { transform: translate(-50%, 30px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+
+/* --------------------------------------------------------------------------
+   16d. Medal (results page). Drops in and swings once, shines once.
+   Everyone gets the same off-white medal; the last runner standing gets a
+   lime one with rays and sparkles.
+   -------------------------------------------------------------------------- */
+.medal-wrap { position: relative; width: 100%; display: flex; justify-content: center; padding: 2mm 0; }
+.medal {
+  --disc: var(--offwhite);
+  --ring: var(--lime);
+  position: relative;
+  z-index: 1;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+}
+.medal.winner { --disc: var(--lime); --ring: var(--orange); }
+
+.medal-ribbon { position: relative; width: 120px; height: 120px; }
+.medal-ribbon span { position: absolute; top: 0; width: 54px; height: 128px; }
+.medal-ribbon span:first-child { left: 8px; background: var(--orange); transform: skewX(14deg); }
+.medal-ribbon span:last-child { right: 8px; background: var(--lime); transform: skewX(-14deg); }
+
+.medal-disc {
+  position: relative;
+  margin-top: -14px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: var(--disc);
+  color: var(--ink);
+  border: 7px solid var(--ring);
+  outline: 3px dashed var(--ink);
+  outline-offset: -44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.medal-num { position: relative; font-family: var(--font-head); font-size: 60px; line-height: .9; }
+.medal-lbl { position: relative; font-weight: 800; font-size: 8.5pt; letter-spacing: 2px; text-transform: uppercase; }
+
+/* Engraved rim text: "CHICOUF BACKYARD" over the top, the date underneath */
+.medal-rim { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
+.medal-rim text { font-family: var(--font-head); font-size: 14px; letter-spacing: 1.5px; fill: var(--ink); }
+.medal-rim text + text { font-family: var(--font-body); font-weight: 800; font-size: 11px; }
+
+.medal-hours {
+  margin: -2mm 0 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 11pt;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+/* "Ta course": one bar per loop (height = loop time out of 60 min) */
+.race-chart { display: flex; flex-direction: column; gap: 3mm; }
+.race-bars {
+  height: 110px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 18px;
+}
+.race-bars .bar { position: relative; flex: 0 1 40px; min-width: 6px; background: var(--orange); }
+.race-bars .bar.small { background: var(--lime); }
+.race-bars .bar.credited { background: transparent; border: 2px solid var(--orange); }
+.race-bars .bar.small.credited { border-color: var(--lime); }
+.race-bars .bar i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -18px;
+  text-align: center;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 8pt;
+  color: var(--muted);
+}
+.race-bars .bar.best::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: var(--offwhite);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+/* Stats: 2 × 2 boxes */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-s); }
+.stat-cell { border: 2px solid var(--offwhite); padding: 2.5mm 3.5mm; display: flex; flex-direction: column; gap: 1mm; }
+.stat-cell:first-child { border-color: var(--lime); }
+.stat-cell .k { font-weight: 800; font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.stat-cell .v { font-family: var(--font-head); font-size: 18pt; color: var(--offwhite); font-variant-numeric: tabular-nums; }
+.stat-cell .v.lime { color: var(--lime); }
+.medal-footer { margin: 0; text-align: center; font-weight: 800; font-size: 8.5pt; letter-spacing: 1px; color: var(--muted); }
+
+/* Animation: plays once when the medal is shown. */
+.medal.play { animation: medal-drop 1.3s cubic-bezier(.25, .8, .3, 1) 1; }
+.medal.play .medal-disc::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 40%;
+  height: 140%;
+  background: rgba(212, 255, 58, .55);
+  transform: rotate(20deg);
+  animation: medal-shine .9s ease-in-out 1.1s 1 both;
+}
+.medal.winner.play .medal-disc::after {
+  background: rgba(244, 241, 234, .6);
+  animation: medal-shine .8s ease-in-out 1.1s 2 both;
+}
+.medal-stats.play { animation: pop 400ms ease-out 1.2s 1 both; }
+.winner-tag.play { animation: pop 400ms ease-out 1.5s 1 both; }
+
+/* Winner: flat rays turning slowly behind the medal, then sparkles. */
+.medal-rays {
+  position: absolute;
+  left: 50%;
+  top: calc(2mm + 216px);      /* centre of the disc */
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  border-radius: 50%;
+  /* 16 flat rays with gaps, like the GIF */
+  background: repeating-conic-gradient(
+    rgba(212, 255, 58, .22) 0 11.25deg, transparent 11.25deg 22.5deg,
+    rgba(255, 90, 31, .22) 22.5deg 33.75deg, transparent 33.75deg 45deg);
+  opacity: 0;
+}
+.medal-rays.play { animation: rays-in 3.4s ease-out .5s 1 forwards; }
+.medal-sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.medal-sparkles i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  background: var(--lime);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0;
+}
+.medal-sparkles i:nth-child(3n + 1) { background: var(--offwhite); }
+.medal-sparkles i:nth-child(1) { left: calc(50% - 170px); top: 30%; }
+.medal-sparkles i:nth-child(2) { left: calc(50% + 150px); top: 38%; width: 18px; height: 18px; }
+.medal-sparkles i:nth-child(3) { left: calc(50% - 150px); top: 78%; width: 18px; height: 18px; }
+.medal-sparkles i:nth-child(4) { left: calc(50% + 140px); top: 82%; }
+.medal-sparkles i:nth-child(5) { left: calc(50% - 70px); top: 6%; width: 18px; height: 18px; }
+.medal-sparkles i:nth-child(6) { left: calc(50% + 70px); top: 10%; }
+.medal-sparkles.play i { animation: twinkle .8s ease-in-out 3 both; }
+.medal-sparkles.play i:nth-child(1) { animation-delay: 1s; }
+.medal-sparkles.play i:nth-child(2) { animation-delay: 1.2s; }
+.medal-sparkles.play i:nth-child(3) { animation-delay: 1.45s; }
+.medal-sparkles.play i:nth-child(4) { animation-delay: 1.1s; }
+.medal-sparkles.play i:nth-child(5) { animation-delay: 1.35s; }
+.medal-sparkles.play i:nth-child(6) { animation-delay: 1.6s; }
+
+@keyframes medal-drop {
+  0% { transform: translateY(-110%) rotate(-14deg); opacity: 0; }
+  45% { transform: translateY(0) rotate(9deg); opacity: 1; }
+  65% { transform: rotate(-5deg); }
+  82% { transform: rotate(2deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes medal-shine { from { left: -60%; } to { left: 130%; } }
+@keyframes rays-in { 0% { opacity: 0; transform: scale(.3) rotate(0); } 25% { opacity: 1; } 100% { opacity: 1; transform: scale(1) rotate(60deg); } }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+
+/* Mini medal for the ranking list (shows the loop count) */
+.mini-medal {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid var(--lime);
+  background: var(--offwhite);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-size: 20pt;
+}
+.mini-medal.winner { background: var(--lime); border-color: var(--orange); }
+
+/* --------------------------------------------------------------------------
+   16e. Results page
+   -------------------------------------------------------------------------- */
+.results-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: var(--gap-l);
+  align-items: start;
+}
+.results-layout > * { min-width: 0; }
+.rank-row {
+  width: 100%;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  padding: 3mm 4mm;
+  border: 2px solid var(--rule);
+  color: var(--offwhite);
+  text-align: left;
+  transition: transform var(--t-fast) ease-out;
+}
+.rank-row:active { transform: scale(.98); }
+.rank-row.winner { border-color: var(--lime); }
+.rank-row .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.5mm; }
+.rank-row .who .name { font-family: var(--font-head); font-size: 15pt; text-transform: uppercase; overflow-wrap: anywhere; }
+.rank-row .tags { display: flex; flex-wrap: wrap; gap: 1.5mm; }
+.rank-row .km { text-align: right; font-family: var(--font-head); font-size: 17pt; color: var(--lime); white-space: nowrap; }
+.rank-row .km small { display: block; font-family: var(--font-body); font-weight: 800; font-size: 7.5pt; letter-spacing: 1px; color: var(--muted); }
+
+.medal-sheet { align-items: stretch; }
+/* Text and buttons stay above the winner's rays. */
+.medal-sheet > :not(.medal-wrap) { position: relative; z-index: 2; }
+.medal-sheet .medal-name {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 28pt;
+  line-height: .95;
+  text-transform: uppercase;
+  color: var(--offwhite);
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   17. Motion (simple and purposeful only, nothing loops)
+   -------------------------------------------------------------------------- */
+@keyframes slide-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+
+.pulse { animation: pulse 420ms ease-out 1; }
+.pop { animation: pop 360ms ease-out 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse, .pop, .sheet, .toast, .medal.play, .medal-stats.play, .winner-tag.play, .medal.play .medal-disc::after, .medal-sparkles.play i { animation: none; }
+  .medal-rays.play { animation: none; opacity: 1; }
+  .btn:active, .runner:active, .choice:active { transform: none; }
+}
+
+/* --------------------------------------------------------------------------
+   18. Responsive: phone portrait
+   -------------------------------------------------------------------------- */
+@media (max-width: 860px) {
+  .home, .org-layout, .settings-grid, .results-layout { grid-template-columns: 1fr; }
+  .home .rail { position: static; }
+}
+@media (max-width: 560px) {
+  :root { --fs-title: 26pt; --fs-big-number: 34pt; }
+  .page { padding: 4mm; }
+  .topbar { flex-direction: column; }
+  .topbar .controls { justify-content: flex-start; }
+  .runner-grid { grid-template-columns: 1fr 1fr; }
+  .runner { min-height: 120px; }
+  .runner .name { font-size: 12.5pt; }
+  .sheet { padding: 4mm; border-left: 0; }
+  .sheet .runner-name { font-size: 24pt; }
+  .btn-arrive { min-height: 120px; font-size: 30pt; }
+  .choice { min-height: 92px; }
+  .choice .c-name { font-size: 15pt; }
+  .choice .c-dist { font-size: 22pt; }
+  .grid-2 { grid-template-columns: 1fr; }
+}

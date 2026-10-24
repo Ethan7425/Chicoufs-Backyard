@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Résultats · La Backyard des Chicoufs</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page stack">
+    <header class="topbar">
+      <div class="brand">
+        <span class="presents" data-i18n="results"></span>
+        <h1 class="title title-sm">La Backyard <span class="o">des</span> <span class="l">Chicoufs</span></h1>
+      </div>
+      <div class="controls">
+        <div class="toggle-group" data-lang-toggle>
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn" data-mute></button>
+        <button type="button" class="icon-btn" data-bigtext>A+</button>
+        <a class="icon-btn" href="index.html" data-click data-i18n="back_home"></a>
+      </div>
+    </header>
+
+    <main class="results-layout">
+      <aside class="stack">
+        <div class="record-box">
+          <div class="caption" data-i18n="total_km"></div>
+          <div class="big-number" id="rKm">0 km</div>
+          <div class="stat-rows">
+            <div class="stat-row"><span class="k" data-i18n="total_loops"></span><span class="v" id="rLoops">0</span></div>
+            <div class="stat-row"><span class="k" data-i18n="departures"></span><span class="v" id="rDeps">0</span></div>
+            <div class="stat-row"><span class="k" data-i18n="race_duration"></span><span class="v" id="rDur">--:--</span></div>
+          </div>
+        </div>
+        <button class="btn lime block" type="button" id="rSaveAll" data-i18n="save_all" disabled></button>
+        <div class="info-box"><h2 data-i18n="my_medal"></h2><p data-i18n="share_hint"></p></div>
+      </aside>
+
+      <section class="stack-s">
+        <h2 class="section-label"><span id="rTitle"></span><span id="rCount"></span></h2>
+        <div class="placeholder-box" id="rEmpty" hidden data-i18n="no_results"></div>
+        <div class="stack-s" id="rList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- One runner's medal -->
+  <div class="sheet-backdrop" id="backdrop" hidden></div>
+  <aside class="sheet medal-sheet" id="sheet" hidden aria-modal="true" role="dialog"></aside>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/gif.js"></script>
+  <script src="js/medal.js"></script>
+  <script src="js/results.js"></script>
+</body>
+</html>

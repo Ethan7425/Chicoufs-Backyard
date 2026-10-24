@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Orga · La Backyard des Chicoufs</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page stack">
+    <header class="topbar">
+      <div class="brand">
+        <span class="presents" data-i18n="presents_org"></span>
+        <h1 class="title title-sm">La Backyard <span class="o">des</span> <span class="l">Chicoufs</span></h1>
+      </div>
+      <div class="controls">
+        <div class="toggle-group" data-lang-toggle>
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn" data-mute></button>
+        <button type="button" class="icon-btn" data-bigtext>A+</button>
+        <a class="icon-btn" href="results.html" data-click data-i18n="results"></a>
+        <a class="icon-btn" href="index.html" data-click data-i18n="back_home"></a>
+      </div>
+    </header>
+
+    <!-- Code prompt -->
+    <section class="lock stack" id="lock">
+      <div class="info-box">
+        <h2 data-i18n="code_title_org"></h2>
+        <p data-i18n="auto_lock_note"></p>
+      </div>
+      <form class="stack-s" autocomplete="off">
+        <input class="input input-code" type="password" inputmode="text" autocapitalize="characters"
+               autocomplete="off" spellcheck="false" data-i18n-ph="code_placeholder">
+        <button class="btn lime block" type="submit" data-i18n="unlock"></button>
+        <p class="msg"></p>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <main class="org-layout" id="content" hidden>
+      <aside class="stack">
+        <div class="record-box">
+          <div class="caption" id="oCaption"></div>
+          <div class="big-number" id="oBig">--:--</div>
+          <div class="stat-rows">
+            <div class="stat-row"><span class="k" data-i18n="departure_at"></span><span class="v" id="oAt">--:--</span></div>
+            <div class="stat-row"><span class="k" data-i18n="loop_number"></span><span class="v" id="oLoop">1</span></div>
+            <div class="stat-row"><span class="k" data-i18n="runners_left"></span><span class="v" id="oLeft">0</span></div>
+            <div class="stat-row"><span class="k" data-i18n="race_start"></span><span class="v" id="oStart">--:--</span></div>
+          </div>
+        </div>
+
+        <div class="info-box stack-s">
+          <h2 data-i18n="change_next"></h2>
+          <div class="tags" id="oOverride" hidden><span class="tag orange" data-i18n="override_active"></span></div>
+          <div class="p-row">
+            <input class="input" type="time" id="oTime">
+            <button class="btn lime" type="button" id="oSet" data-i18n="set"></button>
+          </div>
+          <div class="seg">
+            <button class="btn outline" type="button" data-shift="-5">−5 min</button>
+            <button class="btn outline" type="button" data-shift="-1">−1 min</button>
+            <button class="btn outline" type="button" data-shift="1">+1 min</button>
+            <button class="btn outline" type="button" data-shift="5">+5 min</button>
+          </div>
+          <button class="btn outline block" type="button" id="oReset" data-i18n="back_to_schedule"></button>
+          <p class="msg" id="oMsg"></p>
+        </div>
+
+        <div class="stack-s">
+          <h2 class="section-label"><span data-i18n="past_departures"></span></h2>
+          <div class="dep-list tags" id="oDeps"></div>
+        </div>
+
+        <button class="btn outline block" type="button" data-lock data-i18n="lock_now"></button>
+      </aside>
+
+      <section class="stack-s">
+        <h2 class="section-label"><span data-i18n="participants"></span><span id="oCount"></span></h2>
+        <div class="org-list" id="oList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Participant editor -->
+  <div class="sheet-backdrop" id="backdrop" hidden></div>
+  <aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></aside>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/organiser.js"></script>
+</body>
+</html>
