@@ -53,6 +53,18 @@ Codes are not case sensitive.
   "Partez !", who is eliminated, "Ana, boucle 3, grande boucle, en 42 minutes 13", abandons, and
   "Course terminée". It uses the tablet's built-in voice and works offline. The mute button silences it too.
 - **A+ button**: makes everything 20% bigger. It's remembered.
+- **Arrival celebration**: every arrival shows a full-screen "BOUCLE 3 ! · Grande boucle", the runner's
+  name, their loop time and confetti for about 2 seconds (tap to close). Milestones get a bigger
+  burst, a fanfare and about 4 seconds. Organisers can turn it off.
+- **Milestones**: half marathon, marathon, 50 km, 50 miles, 100 km, 100 miles, and 5, 10, 12, 15, 20, 24
+  (… 48) loops. Shown in the celebration, announced by voice ("Bruno passe le cap : Marathon !"),
+  listed on the live leaderboard and added as badges on the medal. Edit the lists in
+  `BY.MILESTONES_KM` / `BY.MILESTONES_LOOPS` in `js/state.js`.
+- **Live leaderboard** (LIVE button): a big TV-style view with the countdown, every runner (loops,
+  km, status, last loop time) and the latest arrivals with their milestones. It's a view of the main
+  screen, so departures, the countdown, the voice and the music keep working. To show it on a TV,
+  mirror the tablet's screen (AirPlay / Chromecast); a separate device can't follow the race because
+  the data only lives on the tablet. "Retour" goes back.
 - **Home page**: a welcome banner (greeting by time of day, the *message du jour*, race facts, place
   and edition) and a live box: current time, race hour, start time, km and loops by everyone, and the
   best loop of the day.
@@ -73,11 +85,15 @@ runner with strictly more loops than everyone else) gets a lime medal with turni
 a double shine and a **"DERNIÈRE ÂME DEBOUT / LAST SOUL STANDING"** sticker. If the top is a tie,
 nobody gets it.
 
-**Getting the medals to everyone**: every medal is an **animated GIF** (648×1020, about 250 KB,
+**Getting the medals to everyone**: every medal is an **animated GIF** (648×1056, about 250 KB,
 loops forever). On the tablet, **"Enregistrer le GIF"** opens the share menu: AirDrop it to the
 runner's phone, save it to Photos, or send it by message. **"Enregistrer toutes les médailles"**
 shares all of them at once. On a computer it downloads the GIFs instead. The GIFs are made in
 the background when the page opens (a second or two each); the buttons show progress until they're ready.
+
+**Group poster**: the results page also makes one picture with everyone: the event header, the last
+runner standing big in the middle with rays, everyone else's medal with name and km, and the race totals.
+Tap the preview or **"Enregistrer l'affiche"** to share or save it (perfect for the group chat).
 
 Runners who are out (DNF, eliminated, finished) get a **"Ma médaille"** button when they tap their name,
 and when the race is over a **"Voir les médailles"** button appears under the clock.
@@ -90,6 +106,9 @@ and when the race is over a **"Voir les médailles"** button appears under the c
 - Per runner: mark DNF, reactivate, **undo an elimination** (credits the missed loop as a full loop and
   puts the runner back on the current loop), and **Edit** to change the status, loop count and history
   (switch a loop between full and small, delete it, add one). Loops added by hand are marked `*`.
+- **Options**: *Arrivée sans délai (test)* removes the 2-minute block after a departure so you can
+  validate loops straight away while testing. **Turn it off on race day.** *Célébrations à l'arrivée*
+  turns the full-screen celebration on or off.
 - Locks itself after 15 minutes without a touch, or with the Lock button.
 
 ## Settings (code `TMB`)
@@ -201,6 +220,8 @@ at the bottom of `js/sound.js`:
 | Loop type of a credited loop | `BY.CREDITED_LOOP` in `js/state.js`                    |
 | Countdown window timings     | `CD_HIDE_AFTER` in `js/app.js`                         |
 | Undo time                    | `UNDO_MS` in `js/app.js` (10 s)                        |
+| Celebration length           | `CELEBRATE_MS` / `CELEBRATE_MILESTONE_MS` in `js/app.js` |
+| Milestones                   | `BY.MILESTONES_KM` / `BY.MILESTONES_LOOPS` in `js/state.js` |
 | Voice speed / volume         | `RATE` / `VOLUME` in `js/voice.js`                     |
 | Spoken sentences             | `say_*` keys in `js/i18n.js`                           |
 | Medal GIF: size, speed, length | `SCALE`, `FPS`, `DURATION` at the top of `js/medal.js` |
@@ -224,7 +245,7 @@ js/state.js         data model, localStorage, race rules
 js/clock.js         drift-free countdown + automatic departures
 js/sound.js         generated sounds, optional files, departure music
 js/voice.js         spoken announcements
-js/medal.js         on-screen medal + animated medal GIF + share/save
+js/medal.js         on-screen medal + animated medal GIF + group poster + share/save
 js/gif.js           small GIF encoder (no library, works offline)
 js/results.js       results page logic
 js/common.js        shared boot (language, mute, service worker)

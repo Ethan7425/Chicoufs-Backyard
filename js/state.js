@@ -13,7 +13,8 @@
        language: "fr" | "en",
        organiserCodeHash, settingsCodeHash,   // SHA-256 hex, never plain text
        soundOn: true, voiceOn: true, bigText: false,
-       location, edition, message     // event info (home page + medals)
+       location, edition, message,    // event info (home page + medals)
+       celebrations, testMode         // organiser options
      },
      participants: [{
        id, name,
@@ -26,6 +27,7 @@
        missedLoop: same | null,              // loop they were on when eliminated
        eliminatedAt: { departure, at } | null
      }],
+     events: [{ at, id, name, loopNumber, type, ms, milestones }],  // latest arrivals
      departures: [{ n, at: ISO, manual: bool }],  // departures already given
      nextOverride: ISO | null                      // organiser's manual next departure
    }
@@ -65,7 +67,10 @@ BY.defaultState = function () {
       location: "",       // shown on the home page and the medals
       edition: "",        // e.g. "Édition #1"
       message: "",        // "message du jour" on the home page
+      celebrations: true, // full-screen splash on each arrival (organiser option)
+      testMode: false,    // organiser option: allow ARRIVÉ right after a departure
     },
+    events: [],           // latest arrivals, for the live leaderboard
     participants: [],
     departures: [],
     nextOverride: null,
@@ -92,6 +97,7 @@ BY.load = function () {
     base.participants = Array.isArray(saved.participants) ? saved.participants : [];
     base.departures = Array.isArray(saved.departures) ? saved.departures : [];
     base.nextOverride = saved.nextOverride || null;
+    base.events = Array.isArray(saved.events) ? saved.events : [];
   }
   BY.state = base;
   BY.setLang(base.config.language);
@@ -217,7 +223,9 @@ BY.arrive = function (id, type) {
     if (!p || p.status !== "running" || !p.currentLoop) return { ok: false };
     var loop = p.currentLoop;
     // Nobody finishes a loop in under MIN_LOOP_MS: this is a mis-tap right after a departure.
-    if (Date.now() - BY.ts(loop.departedAt) < BY.MIN_LOOP_MS) return { ok: false, tooEarly: true };
+    var minMs = BY.state.config.testMode ? 0 : BY.MIN_LOOP_MS;
+    if (Date.now() - BY.ts(loop.departedAt) < minMs) return { ok: false, tooEarly: true };
+    var before = BY.stats(p);
     p.loopsDone += 1;
     p.history.push({
       loopNumber: p.loopsDone,
@@ -226,15 +234,17 @@ BY.arrive = function (id, type) {
       finishedAt: new Date().toISOString(),
     });
     p.currentLoop = null;
+    var reached = BY.newMilestones(before, BY.stats(p));
+    logEvent(p, reached);
     if (BY.limitReached(p)) {
       p.status = "finished";
       p.restUntil = null;
-      return { ok: true, loopNumber: p.loopsDone, finished: true };
+      return { ok: true, loopNumber: p.loopsDone, finished: true, milestones: reached };
     }
     p.status = "resting";
     var next = BY.nextDepartureTs();
     p.restUntil = next ? BY.iso(next) : null;
-    return { ok: true, loopNumber: p.loopsDone, finished: false };
+    return { ok: true, loopNumber: p.loopsDone, finished: false, milestones: reached };
   });
 };
 
@@ -248,6 +258,8 @@ BY.fixLastLoop = function (id, type) {
     var last = p && BY.lastLoop(p);
     if (!last) return false;
     last.type = type;
+    var ev = BY.state.events.filter(function (e) { return e.id === id && e.loopNumber === last.loopNumber; })[0];
+    if (ev) ev.type = type;
     return true;
   });
 };
@@ -337,13 +349,54 @@ BY.undoElimination = function (id) {
 };
 
 /* --------------------------------------------------------------------------
+   Milestones: announced on arrival, shown on the leaderboard and the medal
+   -------------------------------------------------------------------------- */
+BY.MILESTONES_KM = [
+  { km: 21.1, key: "ms_half" },
+  { km: 42.2, key: "ms_marathon" },
+  { km: 50, key: "ms_50k" },
+  { km: 80.5, key: "ms_50mi" },
+  { km: 100, key: "ms_100k" },
+  { km: 160.9, key: "ms_100mi" },
+];
+BY.MILESTONES_LOOPS = [5, 10, 12, 15, 20, 24, 30, 36, 48];
+
+/** Milestones crossed between two stats snapshots: [{ key, vars }]. */
+BY.newMilestones = function (before, after) {
+  var out = [];
+  BY.MILESTONES_KM.forEach(function (m) { if (before.km < m.km && after.km >= m.km) out.push({ key: m.key }); });
+  BY.MILESTONES_LOOPS.forEach(function (n) { if (before.loops < n && after.loops >= n) out.push({ key: n === 24 ? "ms_24h" : "ms_loops", vars: { n: n } }); });
+  return out;
+};
+
+/** Every milestone a runner has reached (for the medal). */
+BY.allMilestones = function (p) {
+  var zero = { km: 0, loops: 0 };
+  return BY.newMilestones(zero, BY.stats(p));
+};
+
+/** Milestone label in the current language. */
+BY.milestoneText = function (m) { return BY.t(m.key, m.vars); };
+
+/* Keep the last EVENTS_MAX arrivals for the live leaderboard. Call inside BY.update. */
+BY.EVENTS_MAX = 30;
+function logEvent(p, milestones) {
+  var last = BY.lastLoop(p);
+  BY.state.events.unshift({
+    at: new Date().toISOString(), id: p.id, name: p.name, loopNumber: last.loopNumber,
+    type: last.type, ms: BY.loopMs(last), milestones: milestones,
+  });
+  BY.state.events.length = Math.min(BY.state.events.length, BY.EVENTS_MAX);
+}
+
+/* --------------------------------------------------------------------------
    Undo: a copy of one runner, restored if nothing else happened since
    -------------------------------------------------------------------------- */
 
 /** Take a copy of a runner before an action, so it can be undone. */
 BY.snapshot = function (id) {
   var p = BY.find(id);
-  return p ? { participant: JSON.parse(JSON.stringify(p)), departures: BY.state.departures.length } : null;
+  return p ? { participant: JSON.parse(JSON.stringify(p)), departures: BY.state.departures.length, at: new Date().toISOString() } : null;
 };
 
 /** Put the copy back. Refused if a departure happened in between. */
@@ -353,6 +406,7 @@ BY.restore = function (snap) {
     var i = s.participants.findIndex(function (p) { return p.id === snap.participant.id; });
     if (i === -1) return false;
     s.participants[i] = snap.participant;
+    s.events = s.events.filter(function (e) { return !(e.id === snap.participant.id && e.at >= snap.at); });
     return true;
   });
 };
@@ -454,6 +508,7 @@ BY.resetRace = function () {
   BY.update(function (s) {
     s.departures = [];
     s.nextOverride = null;
+    s.events = [];
     s.participants = s.participants.map(function (p) {
       var fresh = BY.newParticipant(p.name);
       fresh.id = p.id;

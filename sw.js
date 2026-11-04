@@ -3,7 +3,7 @@
    Precaches the app shell; caches Google Fonts and sounds the first time
    they load. Bump CACHE when you change files so the tablet picks them up.
    ========================================================================== */
-var CACHE = "backyard-v9";
+var CACHE = "backyard-v11";
 
 var SHELL = [
   "./",

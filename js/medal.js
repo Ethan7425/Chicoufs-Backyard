@@ -12,9 +12,9 @@
 window.BY = window.BY || {};
 
 BY.medal = (function () {
-  /* The drawing is designed at 1080×1700 and exported at SCALE (GIF size). */
-  var W = 1080, H = 1700;
-  var SCALE = 0.6;             // 648×1020 GIF: sharp on phones, light to make
+  /* The drawing is designed at 1080×1760 and exported at SCALE (GIF size). */
+  var W = 1080, H = 1760;
+  var SCALE = 0.6;             // 648×1056 GIF: sharp on phones, light to make
   var FPS = 10;                // frames per second
   var DURATION = 2.8;          // seconds of animation (normal medal)
   var DURATION_WINNER = 3.8;   // a bit longer for the sparkles
@@ -98,6 +98,10 @@ BY.medal = (function () {
     h += '<h2 class="medal-name">' + BY.esc(row.p.name) + "</h2>";
     h += '<p class="medal-hours">' + BY.esc(hoursLine(row)) + "</p>";
     if (win) h += '<div class="tags" style="text-align:center"><span class="tag lime winner-tag play">' + BY.esc(BY.t("winner")) + "</span></div>";
+    var ms = BY.allMilestones(row.p);
+    if (ms.length) h += '<div class="tags medal-ms">' + ms.map(function (m, i) {
+      return '<span class="tag ' + (i % 2 ? "orange" : "") + '">' + BY.esc(BY.milestoneText(m)) + "</span>";
+    }).join(" ") + "</div>";
 
     // "Ta course": one bar per loop
     var list = bars(row);
@@ -181,6 +185,19 @@ BY.medal = (function () {
     ctx.restore();
   }
 
+  /* Several stickers side by side, centred, alternating colours and angles. */
+  function stickerRow(ctx, texts, y, size, scale) {
+    ctx.font = "800 " + size + "px " + BODY;
+    var pad = 52, gap = 18;
+    var widths = texts.map(function (t) { return measureSpaced(ctx, t, 4) + pad; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * (texts.length - 1);
+    var x = W / 2 - total / 2;
+    texts.forEach(function (t, i) {
+      sticker(ctx, t, x + widths[i] / 2, y, [C.off, C.orange, C.lime][i % 3], [-1.2, 1, 0.6][i % 3], size, scale);
+      x += widths[i] + gap;
+    });
+  }
+
   function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x); }
 
   /* Medal swing: [time, angle (deg), drop offset (px)], eased between keys. */
@@ -216,6 +233,49 @@ BY.medal = (function () {
 
   var SPARKLES = [[-310, -130, 0], [310, -70, 0.5], [-270, 200, 1.1], [290, 240, 1.6], [-130, -310, 2.1], [160, -300, 0.8]];
 
+  /* The medal itself (ribbon + disc + engraving + loop count), any size.
+     Used by the GIF (r = 215) and the group poster (smaller medals). */
+  function drawMedal(ctx, cx, cy, r, ribbonTop, row, win) {
+    var k = r / 215;
+    ctx.fillStyle = C.orange;
+    ctx.beginPath(); ctx.moveTo(cx - 150 * k, ribbonTop); ctx.lineTo(cx - 40 * k, ribbonTop); ctx.lineTo(cx + 20 * k, cy - r + 20 * k); ctx.lineTo(cx - 90 * k, cy - r + 20 * k); ctx.fill();
+    ctx.fillStyle = C.lime;
+    ctx.beginPath(); ctx.moveTo(cx + 40 * k, ribbonTop); ctx.lineTo(cx + 150 * k, ribbonTop); ctx.lineTo(cx + 90 * k, cy - r + 20 * k); ctx.lineTo(cx - 20 * k, cy - r + 20 * k); ctx.fill();
+
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = win ? C.lime : C.off; ctx.fill();
+    ctx.lineWidth = 14 * k; ctx.strokeStyle = win ? C.orange : C.lime; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r - 68 * k, 0, Math.PI * 2); ctx.lineWidth = Math.max(2, 4 * k); ctx.strokeStyle = C.bg;
+    ctx.setLineDash([12 * k, 9 * k]); ctx.stroke(); ctx.setLineDash([]);
+
+    // Engraved rim: event name over the top, date under the bottom.
+    ctx.fillStyle = C.bg;
+    ctx.font = Math.round(30 * k) + "px " + HEAD;
+    arcText(ctx, RIM_TEXT, cx, cy, r - 50 * k, true, 3 * k);
+    ctx.font = "800 " + Math.round(24 * k) + "px " + BODY;
+    arcText(ctx, "★ " + shortDate() + " ★", cx, cy, r - 50 * k, false, 3 * k);
+
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "center";
+    fit(ctx, String(row.stats.loops), r * 1.1, Math.round(150 * k), HEAD);
+    ctx.fillText(String(row.stats.loops), cx, cy + 40 * k);
+    ctx.font = "800 " + Math.round(26 * k) + "px " + BODY;
+    fillSpacedCenter(ctx, BY.t(row.stats.loops === 1 ? "loop_1" : "loops").toUpperCase(), cx, cy + 90 * k, 4 * k);
+  }
+
+  /* Turning rays behind the last runner standing. */
+  function drawRays(ctx, cx, cy, radius, angle) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    for (var i = 0; i < 16; i++) {
+      ctx.fillStyle = i % 2 ? "rgba(212,255,58,.22)" : "rgba(255,90,31,.22)";
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.arc(0, 0, radius, (i / 16) * Math.PI * 2, ((i + 0.5) / 16) * Math.PI * 2);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawFrame(ctx, row, t, win) {
     var cx = W / 2, cy = 700, r = 215, pivotY = 345;
 
@@ -227,18 +287,7 @@ BY.medal = (function () {
     // Winner: turning rays behind everything, growing in after the drop.
     if (win) {
       var grow = ease((t - 0.5) / 0.6);
-      if (grow > 0) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(t * 0.35);
-        for (var i = 0; i < 16; i++) {
-          ctx.fillStyle = i % 2 ? "rgba(212,255,58,.22)" : "rgba(255,90,31,.22)";
-          ctx.beginPath(); ctx.moveTo(0, 0);
-          ctx.arc(0, 0, 420 * grow, (i / 16) * Math.PI * 2, ((i + 0.5) / 16) * Math.PI * 2);
-          ctx.closePath(); ctx.fill();
-        }
-        ctx.restore();
-      }
+      if (grow > 0) drawRays(ctx, cx, cy, 420 * grow, t * 0.35);
     }
 
     // Top sticker (edition or date) + event title
@@ -261,29 +310,7 @@ BY.medal = (function () {
     ctx.rotate(sw.angle * Math.PI / 180);
     ctx.translate(-cx, -pivotY);
 
-    ctx.fillStyle = C.orange;
-    ctx.beginPath(); ctx.moveTo(cx - 150, pivotY); ctx.lineTo(cx - 40, pivotY); ctx.lineTo(cx + 20, cy - r + 20); ctx.lineTo(cx - 90, cy - r + 20); ctx.fill();
-    ctx.fillStyle = C.lime;
-    ctx.beginPath(); ctx.moveTo(cx + 40, pivotY); ctx.lineTo(cx + 150, pivotY); ctx.lineTo(cx + 90, cy - r + 20); ctx.lineTo(cx - 20, cy - r + 20); ctx.fill();
-
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = win ? C.lime : C.off; ctx.fill();
-    ctx.lineWidth = 14; ctx.strokeStyle = win ? C.orange : C.lime; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, r - 68, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = C.bg;
-    ctx.setLineDash([12, 9]); ctx.stroke(); ctx.setLineDash([]);
-
-    // Engraved rim: event name over the top, date under the bottom.
-    ctx.fillStyle = C.bg;
-    ctx.font = "30px " + HEAD;
-    arcText(ctx, RIM_TEXT, cx, cy, r - 50, true, 3);
-    ctx.font = "800 24px " + BODY;
-    arcText(ctx, "★ " + shortDate() + " ★", cx, cy, r - 50, false, 3);
-
-    ctx.textBaseline = "alphabetic";
-    ctx.textAlign = "center";
-    fit(ctx, String(row.stats.loops), r * 1.1, 150, HEAD);
-    ctx.fillText(String(row.stats.loops), cx, cy + 40);
-    ctx.font = "800 26px " + BODY;
-    fillSpacedCenter(ctx, BY.t(row.stats.loops === 1 ? "loop_1" : "loops").toUpperCase(), cx, cy + 90, 4);
+    drawMedal(ctx, cx, cy, r, pivotY, row, win);
 
     // Shine sweeping across the disc (twice for the winner).
     [[1.1, 1.9]].concat(win ? [[2.6, 3.3]] : []).forEach(function (s) {
@@ -329,11 +356,15 @@ BY.medal = (function () {
     }
     if (win) {
       var ws = popAt(t, 1.5);
-      if (ws > 0) sticker(ctx, BY.t("winner").toUpperCase(), cx, 1122, C.lime, -1.5, 30, ws);
+      if (ws > 0) sticker(ctx, BY.t("winner").toUpperCase(), cx, 1118, C.lime, -1.5, 30, ws);
     }
+    // Milestones reached (marathon, 10 loops…) as a row of stickers.
+    var msList = BY.allMilestones(row.p).map(function (m) { return BY.milestoneText(m).toUpperCase(); });
+    var mss = popAt(t, 1.7);
+    if (msList.length && mss > 0) stickerRow(ctx, msList, win ? 1176 : 1118, 22, mss);
 
     // "Ta course": one bar per loop, growing one after the other.
-    var chartTop = 1160, chartH = 145, x1 = 90, x2 = W - 90;
+    var chartTop = 1220, chartH = 145, x1 = 90, x2 = W - 90;
     if (t >= 1.3) {
       ctx.fillStyle = C.rule; ctx.fillRect(x1, chartTop, x2 - x1, 2);
       ctx.textBaseline = "top";
@@ -363,7 +394,7 @@ BY.medal = (function () {
     }
 
     // Stats: 2 × 2 boxes, appearing one after the other.
-    var gx0 = 90, gy0 = 1425, cw = (W - 180 - 20) / 2, ch = 92;
+    var gx0 = 90, gy0 = 1485, cw = (W - 180 - 20) / 2, ch = 92;
     statBoxes(row).forEach(function (bx, i) {
       if (t < 1.6 + i * 0.12) return;
       var x = gx0 + (i % 2) * (cw + 20), y = gy0 + Math.floor(i / 2) * (ch + 14);
@@ -380,6 +411,111 @@ BY.medal = (function () {
     ctx.fillStyle = C.muted;
     fit(ctx, footerLine(), W - 120, 22, BODY, "800");
     ctx.fillText(footerLine(), cx, H - 32);
+  }
+
+  /* ------------------------------------------------------------------------
+     Group poster: everyone on one picture (PNG), the last runner standing in
+     the middle, race totals at the bottom. Height grows with the group.
+     ------------------------------------------------------------------------ */
+  function posterCanvas() {
+    var rows = BY.ranking();
+    var winner = BY.lastStanding();
+    var champ = winner ? rows.filter(function (r) { return r.p.id === winner.id; })[0] : null;
+    var others = rows.filter(function (r) { return r !== champ; });
+
+    var cols = others.length <= 2 ? Math.max(1, others.length) : others.length <= 6 ? 3 : 4;
+    var cellW = (W - 120) / cols;
+    var mr = Math.min(105, cellW * 0.3);             // mini medal radius
+    var cellH = mr * 1.2 + mr * 2 + 130;             // ribbon + disc + name + km
+    var gridRows = Math.ceil(others.length / cols);
+    var top = 420;
+    var champH = champ ? 700 : 0;
+    var hgt = top + champH + gridRows * cellH + 300;
+
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = Math.round(hgt);
+    var ctx = cv.getContext("2d");
+    var cx = W / 2;
+
+    // Background + dot grid
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, hgt);
+    ctx.fillStyle = "rgba(212,255,58,.12)";
+    for (var gx = 11; gx < W; gx += 23) for (var gy = 11; gy < hgt; gy += 23) ctx.fillRect(gx, gy, 3, 3);
+
+    // Header: sticker, title, date · place · runners
+    sticker(ctx, topSticker(), cx, 80, C.lime, -2, 28);
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "82px " + HEAD;
+    var a = "LA BACKYARD ", b = "DES";
+    var wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, x0 = cx - (wa + wb) / 2;
+    ctx.textAlign = "left";
+    ctx.fillStyle = C.off; ctx.fillText(a, x0, 225);
+    ctx.fillStyle = C.orange; ctx.fillText(b, x0 + wa, 225);
+    ctx.textAlign = "center";
+    ctx.fillStyle = C.lime; ctx.fillText("CHICOUFS", cx, 305);
+    ctx.fillStyle = C.muted;
+    fit(ctx, footerLine(), W - 120, 24, BODY, "800");
+    ctx.fillText(footerLine(), cx, 365);
+
+    // The last runner standing, big, with rays
+    if (champ) {
+      var r = 165, ribbonTop = top + 30, cy = ribbonTop + r * 1.65;
+      drawRays(ctx, cx, cy, 330, 0.2);
+      drawMedal(ctx, cx, cy, r, ribbonTop, champ, true);
+      ctx.fillStyle = C.off; ctx.textAlign = "center";
+      fit(ctx, champ.p.name.toUpperCase(), W - 160, 84, HEAD);
+      ctx.fillText(champ.p.name.toUpperCase(), cx, cy + r + 95);
+      sticker(ctx, BY.t("winner").toUpperCase(), cx, cy + r + 150, C.lime, -1.5, 28);
+      ctx.fillStyle = C.lime; ctx.font = "800 26px " + BODY;
+      fillSpacedCenter(ctx, (BY.fmtKm(champ.stats.km) + " · " + hoursLine(champ)).toUpperCase(), cx, cy + r + 215, 2);
+    }
+
+    // Everyone else: a grid of mini medals with name and km
+    var gy0 = top + champH;
+    others.forEach(function (row, i) {
+      var col = i % cols, line = Math.floor(i / cols);
+      var inLine = Math.min(cols, others.length - line * cols);       // centre a short last line
+      var lineX = cx - (inLine * cellW) / 2;
+      var mx = lineX + col * cellW + cellW / 2;
+      var ribbonTop = gy0 + line * cellH + 10;
+      var my = ribbonTop + mr * 1.2 + mr;
+      drawMedal(ctx, mx, my, mr, ribbonTop, row, false);
+      ctx.fillStyle = C.off; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      fit(ctx, row.p.name.toUpperCase(), cellW - 24, 40, HEAD);
+      ctx.fillText(row.p.name.toUpperCase(), mx, my + mr + 58);
+      ctx.fillStyle = C.lime; ctx.font = "800 24px " + BODY;
+      ctx.fillText(BY.fmtKm(row.stats.km), mx, my + mr + 94);
+    });
+
+    // Totals strip
+    var tot = BY.raceTotals();
+    var boxes = [[BY.t("total_km"), BY.fmtKm(tot.km)], [BY.t("total_loops"), String(tot.loops)],
+      [BY.t("race_duration"), tot.durationMs ? BY.fmtDuration(tot.durationMs) : "—"]];
+    var by = hgt - 230, bw = (W - 180 - 40) / 3;
+    boxes.forEach(function (bx, i) {
+      var x = 90 + i * (bw + 20);
+      ctx.lineWidth = 3; ctx.strokeStyle = i === 0 ? C.lime : C.off; ctx.strokeRect(x, by, bw, 110);
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillStyle = C.muted; ctx.font = "800 18px " + BODY;
+      fillSpaced(ctx, bx[0].toUpperCase(), x + 20, by + 18, 2);
+      ctx.fillStyle = i === 0 ? C.lime : C.off;
+      fit(ctx, bx[1], bw - 40, 40, HEAD);
+      ctx.textAlign = "left"; ctx.fillText(bx[1], x + 20, by + 50);
+    });
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = C.muted; ctx.font = "800 22px " + BODY;
+    ctx.fillText(BY.t("medal_footer").toUpperCase(), cx, hgt - 50);
+    return cv;
+  }
+
+  /** Promise of the group poster as a PNG File. */
+  function poster() {
+    return fontsReady().then(function () {
+      var cv = posterCanvas();
+      return new Promise(function (resolve) {
+        cv.toBlob(function (blob) { resolve(new File([blob], "backyard-des-chicoufs.png", { type: "image/png" })); }, "image/png");
+      });
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -451,5 +587,5 @@ BY.medal = (function () {
     });
   }
 
-  return { html: html, gif: gif, save: save, isWinner: isWinner };
+  return { html: html, gif: gif, poster: poster, save: save, isWinner: isWinner };
 })();

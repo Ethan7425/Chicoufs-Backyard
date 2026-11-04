@@ -59,7 +59,8 @@ BY.voice = (function () {
     var total = Math.ceil(ms / 1000); // same rounding as the screen
     var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
     if (h) return BY.t("dur_h", { h: h, m: String(m).padStart(2, "0") });
-    return s ? BY.t("dur_m", { m: m, s: s }) : m + " minutes";
+    if (!m) return BY.t("t_sec_n", { n: s });
+    return s ? BY.t("dur_m", { m: m, s: s }) : BY.t(m === 1 ? "t_min_1" : "t_min_n", { n: m });
   }
 
   /** "Ana, Bruno et Chloé" */

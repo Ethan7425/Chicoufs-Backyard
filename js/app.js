@@ -112,6 +112,7 @@
     renderWelcome();
     renderLive();
     renderClock();
+    renderBoard();
     if (sheetId) renderSheet();
   }
 
@@ -343,6 +344,7 @@
         var ms = BY.loopMs(BY.lastLoop(p));
         var time = ms ? BY.fmtDuration(ms) : "";
         showUndo(BY.t("toast_arrive", { name: p.name, n: res.loopNumber }), snap);
+        celebrate(p, res.loopNumber, type, ms, res.milestones);
         if (res.finished) {
           showDone(BY.t("finished_title"), BY.t("finished_note", { n: res.loopNumber }), false, 6000);
           BY.voice.say(BY.t("say_finished", { name: p.name, n: res.loopNumber }));
@@ -352,6 +354,10 @@
           BY.voice.say(BY.t("say_arrive", { name: p.name, n: res.loopNumber, loop: BY.loopName(type).toLowerCase(),
             time: ms ? BY.voice.duration(ms) : "" }));
         }
+        // Milestones are announced after the arrival itself.
+        res.milestones.forEach(function (m) {
+          BY.voice.say(BY.t("say_milestone", { name: p.name, what: BY.milestoneText(m) }));
+        });
       } else {
         BY.sound.play("error");
         setView("status", { tooEarly: !!res.tooEarly });
@@ -388,6 +394,111 @@
   }
 
   backdrop.addEventListener("click", closeSheet);
+
+  /* ------------------------------------------------------------------------
+     Arrival celebration: full screen "BOUCLE 3 !", name, loop time, confetti.
+     Bigger and longer when a milestone is reached. Tap to close.
+     Organisers can turn it off (organiser page → Options).
+     ------------------------------------------------------------------------ */
+  var CELEBRATE_MS = 2200;            // normal arrival
+  var CELEBRATE_MILESTONE_MS = 4200;  // marathon, 10 loops…
+  var cel = $("celebrate");
+  var celTimer = null;
+
+  function celebrate(p, loopNumber, type, ms, milestones) {
+    if (!BY.state.config.celebrations) return;
+    var big = milestones.length > 0;
+    var loopTag = $("celLoop");
+    loopTag.textContent = BY.t("celebrate_loop", { n: loopNumber }) + " · " + BY.loopName(type);
+    loopTag.className = "cel-loop tag " + (type === "small" ? "lime" : "orange");
+    $("celName").textContent = p.name;
+    $("celTime").textContent = ms ? BY.t("celebrate_time", { time: BY.fmtDuration(ms) }) : "";
+    $("celMs").innerHTML = milestones.map(function (m, i) {
+      return '<span class="tag ' + (i % 2 ? "orange" : "lime") + '">' + BY.esc(BY.milestoneText(m)) + "</span>";
+    }).join(" ");
+    confetti(big ? 70 : 28);
+    if (big) setTimeout(function () { BY.sound.play("milestone"); }, 450);
+    cel.classList.remove("play"); void cel.offsetWidth; cel.classList.add("play");
+    cel.hidden = false;
+    clearTimeout(celTimer);
+    celTimer = setTimeout(closeCelebrate, big ? CELEBRATE_MILESTONE_MS : CELEBRATE_MS);
+  }
+
+  function closeCelebrate() { cel.hidden = true; clearTimeout(celTimer); }
+  cel.addEventListener("click", closeCelebrate);
+
+  /* Confetti pieces flying out from the centre (random each time). */
+  function confetti(n) {
+    var colors = ["var(--lime)", "var(--orange)", "var(--offwhite)"];
+    var h = "";
+    for (var i = 0; i < n; i++) {
+      var angle = Math.random() * Math.PI * 2, dist = 180 + Math.random() * 520;
+      h += '<i class="' + (i % 5 === 0 ? "star" : "") + '" style="--c:' + colors[i % 3] +
+        ";--dx:" + Math.round(Math.cos(angle) * dist) + "px;--dy:" + Math.round(Math.sin(angle) * dist * 0.75) + "px" +
+        ";--rot:" + Math.round(Math.random() * 720 - 360) + "deg;--delay:" + (Math.random() * 0.25).toFixed(2) + 's"></i>';
+    }
+    $("confetti").innerHTML = h;
+  }
+
+  /* ------------------------------------------------------------------------
+     Live leaderboard: a big TV view of the race (LIVE button).
+     Departures, countdown, voice and music keep running underneath.
+     ------------------------------------------------------------------------ */
+  var board = $("board");
+  var boardOn = false;
+
+  function setBoard(on) {
+    boardOn = on;
+    board.hidden = !on;
+    document.body.classList.toggle("board-on", on);
+    if (on) { closeSheet(); window.scrollTo(0, 0); renderBoard(); }
+    BY.sound.play("nav");
+  }
+  $("boardOpen").addEventListener("click", function () { setBoard(true); });
+  $("boardClose").addEventListener("click", function () { setBoard(false); });
+
+  function renderBoard() {
+    if (!boardOn) return;
+    var winner = BY.lastStanding();
+    var st = { running: "orange", resting: "lime", finished: "lime", eliminated: "orange", dnf: "orange" };
+    $("bList").innerHTML = BY.ranking().map(function (r) {
+      var p = r.p, last = BY.lastLoop(p), ms = last && BY.loopMs(last);
+      var win = winner && winner.id === p.id;
+      return '<div class="board-row st-' + p.status + (BY.isActive(p) || p.status === "finished" ? "" : " out") + (win ? " winner" : "") + '">' +
+        '<span class="mini-medal' + (win ? " winner" : "") + '">' + r.stats.loops + "</span>" +
+        '<span class="who"><span class="name">' + BY.esc(p.name) + '</span><span class="tags">' +
+        '<span class="tag ' + (win ? "lime" : st[p.status] || "") + '">' + BY.esc(win ? BY.t("winner") : BY.t("st_" + p.status)) + "</span>" +
+        (last ? '<span class="tag r2 ' + (last.type === "small" ? "lime" : "orange") + '">' + BY.esc(BY.t("last_loop_short") + " · " +
+          (ms && !last.credited ? BY.fmtDuration(ms) : BY.loopName(last.type))) + "</span>" : "") +
+        "</span></span>" +
+        '<span class="km">' + BY.esc(BY.fmtKm(r.stats.km)) + "<small>" + r.stats.loops + " " +
+        BY.esc(BY.t(r.stats.loops === 1 ? "loop_1" : "loops")) + "</small></span></div>";
+    }).join("") || '<div class="placeholder-box">' + BY.esc(BY.t("no_runners")) + "</div>";
+
+    var events = BY.state.events.slice(0, 8);
+    $("bEvents").innerHTML = events.length ? events.map(function (e) {
+      return '<div class="board-event ' + e.type + '"><span class="ev-name">' + BY.esc(e.name) + "</span>" +
+        '<span class="ev-what">' + BY.esc(BY.t("celebrate_loop", { n: e.loopNumber }) + " " + BY.loopName(e.type) +
+          (e.ms ? " · " + BY.fmtDuration(e.ms) : "")) + "</span>" +
+        (e.milestones && e.milestones.length ? '<span class="tags">' + e.milestones.map(function (m) {
+          return '<span class="tag lime">' + BY.esc(BY.milestoneText(m)) + "</span>";
+        }).join("") + "</span>" : "") +
+        '<span class="ev-when">' + BY.fmtClock(BY.ts(e.at)) + "</span></div>";
+    }).join("") : '<p class="note">' + BY.esc(BY.t("no_arrivals")) + "</p>";
+    renderBoardClock();
+  }
+
+  function renderBoardClock() {
+    if (!boardOn) return;
+    var target = BY.nextDepartureTs();
+    var remaining = target == null ? null : target - Date.now();
+    $("bCaption").textContent = BY.raceOver() ? BY.t("race_over") : target == null ? BY.t("race_not_set")
+      : BY.t(BY.raceStarted() ? "next_departure" : "starts_in") + " · " + BY.fmtClock(target);
+    $("bBig").textContent = BY.raceOver() ? BY.t("done").toUpperCase() : BY.fmtDuration(remaining);
+    $("bBig").classList.toggle("orange", remaining != null && remaining <= 60000);
+    $("bInfo").textContent = BY.t("loop_number") + " " + BY.nextDepartureNumber() + " · " +
+      BY.t("runners_left") + " " + BY.activeCount() + " / " + BY.state.participants.length;
+  }
 
   /* ------------------------------------------------------------------------
      Undo bar: shown for UNDO_MS after an action. Undo puts the runner back
@@ -520,6 +631,7 @@
   BY.onChange(render);
   BY.clock.on("tick", renderClock);
   BY.clock.on("tick", voiceTick);
+  BY.clock.on("tick", renderBoardClock);
   BY.clock.on("step", function (e) { showStep(e.step); });
   BY.clock.on("departure", function (e) {
     pendingOut = e.eliminated.map(function (id) { return BY.find(id).name; });

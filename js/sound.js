@@ -18,6 +18,7 @@ BY.SOUND_FILES = {
   tap_name: null,        // tapping a runner card
   arrive_big: null,      // ARRIVÉ after a full loop
   arrive_small: null,    // ARRIVÉ after a small loop
+  milestone: null,       // a milestone reached (marathon, 10 loops…)
   choose_big: null,      // fixing the last loop to "full"
   choose_small: null,    // fixing the last loop to "small"
   abandon: null,         // tapping "Abandon" (asks for confirmation)
@@ -44,6 +45,12 @@ BY.SYNTH = {
     { f: 1047, t: 0.3, d: 0.45, v: 0.28 }, { f: 1319, t: 0.3, d: 0.45, v: 0.12, wave: "sine" },
   ],
   arrive_small: [{ f: 659, d: 0.1 }, { f: 784, t: 0.09, d: 0.1 }, { f: 1047, t: 0.18, d: 0.3 }],
+  // Milestone: a longer triumphant run up, ending on a bright chord.
+  milestone: [
+    { f: 523, d: 0.09 }, { f: 659, t: 0.08, d: 0.09 }, { f: 784, t: 0.16, d: 0.09 }, { f: 1047, t: 0.24, d: 0.09 },
+    { f: 784, t: 0.36, d: 0.09 }, { f: 1047, t: 0.44, d: 0.09 },
+    { f: 1319, t: 0.52, d: 0.7, v: 0.25 }, { f: 1047, t: 0.52, d: 0.7, v: 0.18, wave: "sine" }, { f: 1568, t: 0.52, d: 0.7, v: 0.12, wave: "sine" },
+  ],
   choose_big: [{ f: 196, to: 392, d: 0.16, wave: "square", v: 0.1 }, { f: 392, t: 0.15, d: 0.25, v: 0.25 }],
   choose_small: [{ f: 880, d: 0.07, v: 0.2 }, { f: 1175, t: 0.07, d: 0.16, v: 0.2 }],
   abandon: [{ f: 440, to: 330, d: 0.2, v: 0.2 }],

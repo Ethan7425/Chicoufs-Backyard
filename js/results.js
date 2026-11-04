@@ -13,11 +13,36 @@
   var queue = [];       // runner ids waiting for their GIF
   var working = false;
   var openId = null;
+  var posterFile = null, posterUrl = null, posterTimer = null;
+
+  /* ------------------------------------------------------------------------
+     Group poster (one PNG with everyone), remade shortly after any change
+     ------------------------------------------------------------------------ */
+  function schedulePoster() {
+    clearTimeout(posterTimer);
+    posterTimer = setTimeout(function () {
+      if (!BY.state.participants.length) return;
+      BY.medal.poster().then(function (f) {
+        posterFile = f;
+        if (posterUrl) URL.revokeObjectURL(posterUrl);
+        posterUrl = URL.createObjectURL(f);
+        $("rPosterImg").src = posterUrl;
+        $("rPosterImg").hidden = false;
+        $("rPosterSave").disabled = false;
+      });
+    }, 300);
+  }
+  $("rPosterSave").addEventListener("click", function () {
+    if (!posterFile) return;
+    BY.sound.play("saved");
+    BY.medal.save([posterFile]);
+  });
+  $("rPosterImg").addEventListener("click", function () { $("rPosterSave").click(); });
 
   /* Anything that changes the medal changes its signature → GIF remade. */
   function signature(row) {
     var c = BY.state.config;
-    return JSON.stringify([row.p.name, row.stats, row.p.history, BY.medal.isWinner(row), BY.lang, BY.state.departures[0],
+    return JSON.stringify([row.p.name, row.stats, row.p.history, BY.allMilestones(row.p), BY.medal.isWinner(row), BY.lang, BY.state.departures[0],
       c.location, c.edition, BY.state.participants.length]);
   }
   function rowOf(id) { return BY.ranking().filter(function (r) { return r.p.id === id; })[0]; }
@@ -94,6 +119,7 @@
 
     if (openId) renderSheet(false);
     queueAll(openId);
+    schedulePoster();
   }
 
   $("rList").addEventListener("click", function (e) {

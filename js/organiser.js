@@ -83,6 +83,25 @@
   });
 
   /* ------------------------------------------------------------------------
+     Options: no-delay arrival (tests) and arrival celebrations
+     ------------------------------------------------------------------------ */
+  function renderOptions() {
+    document.querySelectorAll("[data-opt]").forEach(function (group) {
+      var on = !!BY.state.config[group.getAttribute("data-opt")];
+      group.querySelectorAll("button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String((b.getAttribute("data-val") === "1") === on));
+      });
+    });
+  }
+  document.querySelectorAll("[data-opt] button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var key = b.parentNode.getAttribute("data-opt");
+      BY.update(function (s) { s.config[key] = b.getAttribute("data-val") === "1"; });
+      BY.sound.play("saved");
+    });
+  });
+
+  /* ------------------------------------------------------------------------
      Participant list
      ------------------------------------------------------------------------ */
   function statusTag(p) {
@@ -262,6 +281,7 @@
   function renderAll() {
     renderClock();
     renderDepartures();
+    renderOptions();
     renderList();
     if (editId) renderEditor();
   }

@@ -802,6 +802,7 @@ html.big-text body { zoom: 1.2; }
 .medal-rim text { font-family: var(--font-head); font-size: 14px; letter-spacing: 1.5px; fill: var(--ink); }
 .medal-rim text + text { font-family: var(--font-body); font-weight: 800; font-size: 11px; }
 
+.medal-ms { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5mm; }
 .medal-hours {
   margin: -2mm 0 0;
   text-align: center;
@@ -992,6 +993,116 @@ html.big-text body { zoom: 1.2; }
 }
 
 /* --------------------------------------------------------------------------
+   16f. Arrival celebration (full screen, closes itself)
+   -------------------------------------------------------------------------- */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 55;                 /* above the sheet and undo bar, below the countdown */
+  background: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(212, 255, 58, .12) 1px, transparent 0);
+  background-size: 6mm 6mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  padding: var(--gap-l);
+  text-align: center;
+  overflow: hidden;
+}
+.cel-loop { position: relative; font-size: 26pt; padding: 2mm 6mm; letter-spacing: 2px; transform: rotate(-2deg); }
+.cel-name {
+  position: relative;
+  max-width: 100%;
+  font-family: var(--font-head);
+  font-size: min(13vw, 20vh);
+  line-height: .9;
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  color: var(--offwhite);
+  overflow-wrap: anywhere;
+}
+.cel-time { position: relative; font-family: var(--font-head); font-size: 30pt; color: var(--lime); text-transform: uppercase; }
+.cel-ms { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 3mm; }
+.cel-ms .tag { font-size: 22pt; padding: 2mm 5mm; }
+.celebrate.play .cel-loop { animation: pop 400ms ease-out 1 both; }
+.celebrate.play .cel-name { animation: pop 450ms ease-out 120ms 1 both; }
+.celebrate.play .cel-time { animation: pop 400ms ease-out 260ms 1 both; }
+.celebrate.play .cel-ms .tag { animation: pop 450ms ease-out 420ms 1 both; }
+
+/* Confetti: flat sticker shapes bursting out once from the centre */
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 14px;
+  height: 22px;
+  background: var(--c, var(--lime));
+  opacity: 0;
+  animation: confetti 1.5s cubic-bezier(.1, .7, .3, 1) var(--delay, 0s) 1 forwards;
+}
+.confetti i.star { width: 26px; height: 26px; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+@keyframes confetti {
+  0% { transform: translate(-50%, -50%) rotate(0) scale(.4); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   16g. Live leaderboard (TV view of the main screen)
+   -------------------------------------------------------------------------- */
+body.board-on > .page { display: none; }
+.board {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--gap) var(--gap-l);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.board-head { display: grid; grid-template-columns: 1fr auto auto; gap: var(--gap); align-items: start; }
+.board-clock { border: 2px solid var(--offwhite); padding: 3mm 5mm; text-align: right; min-width: 260px; }
+.board-clock .big-number { font-family: var(--font-head); font-size: 50pt; line-height: 1; color: var(--lime); font-variant-numeric: tabular-nums; }
+.board-clock .big-number.orange { color: var(--orange); }
+.board-clock .caption { font-weight: 800; font-size: 9pt; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.board-body { display: grid; grid-template-columns: 1fr 340px; gap: var(--gap-l); align-items: start; }
+.board-body > * { min-width: 0; }
+.board-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: var(--gap-s); }
+.board-row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: var(--gap-s);
+  align-items: center;
+  padding: 3mm 4mm;
+  border: 2px solid var(--rule);
+}
+.board-row.st-running { border-color: var(--orange); }
+.board-row.st-resting { border-color: var(--lime); border-style: dashed; }
+.board-row.out { opacity: .5; }
+.board-row.winner { border-color: var(--lime); border-style: solid; }
+.board-row .mini-medal { width: 72px; height: 72px; font-size: 24pt; }
+.board-row .who { min-width: 0; display: flex; flex-direction: column; gap: 1.5mm; }
+.board-row .name { font-family: var(--font-head); font-size: 19pt; line-height: 1; text-transform: uppercase; color: var(--offwhite); overflow-wrap: anywhere; }
+.board-row .tags { display: flex; flex-wrap: wrap; gap: 1.5mm; }
+.board-row .km { text-align: right; font-family: var(--font-head); font-size: 19pt; color: var(--lime); white-space: nowrap; }
+.board-row .km small { display: block; font-family: var(--font-body); font-weight: 800; font-size: 8pt; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+.board-event { border-left: 5px solid var(--orange); padding: 1.5mm 3mm; display: flex; flex-direction: column; gap: 1mm; }
+.board-event.small { border-left-color: var(--lime); }
+.board-event .ev-name { font-family: var(--font-head); font-size: 13pt; text-transform: uppercase; color: var(--offwhite); }
+.board-event .ev-what { font-weight: 600; color: var(--text); }
+.board-event .ev-when { font-weight: 800; font-size: 8pt; letter-spacing: 1px; color: var(--muted); }
+.board-event .tags { display: flex; flex-wrap: wrap; gap: 1.5mm; }
+
+/* Organiser options (on / off switches) */
+.opt-row { display: flex; justify-content: space-between; align-items: center; gap: var(--gap-s); }
+.opt-row .field-label { font-size: 10pt; color: var(--offwhite); }
+
+/* Poster preview on the results page */
+.poster-preview { width: 100%; display: block; border: 2px solid var(--offwhite); }
+
+/* --------------------------------------------------------------------------
    17. Motion (simple and purposeful only, nothing loops)
    -------------------------------------------------------------------------- */
 @keyframes slide-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1002,7 +1113,8 @@ html.big-text body { zoom: 1.2; }
 .pop { animation: pop 360ms ease-out 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse, .pop, .sheet, .toast, .medal.play, .medal-stats.play, .winner-tag.play, .medal.play .medal-disc::after, .medal-sparkles.play i { animation: none; }
+  .pulse, .pop, .sheet, .toast, .medal.play, .medal-stats.play, .winner-tag.play, .medal.play .medal-disc::after, .medal-sparkles.play i,
+  .celebrate.play *, .confetti i { animation: none; }
   .medal-rays.play { animation: none; opacity: 1; }
   .btn:active, .runner:active, .choice:active { transform: none; }
 }
@@ -1011,7 +1123,10 @@ html.big-text body { zoom: 1.2; }
    18. Responsive: phone portrait
    -------------------------------------------------------------------------- */
 @media (max-width: 860px) {
-  .home, .org-layout, .settings-grid, .results-layout { grid-template-columns: 1fr; }
+  .home, .org-layout, .settings-grid, .results-layout, .board-body { grid-template-columns: 1fr; }
+  .board-head { grid-template-columns: 1fr; }
+  .board-clock { text-align: left; }
+  .board-list { grid-template-columns: 1fr; }
   .home .rail { position: static; }
 }
 @media (max-width: 560px) {

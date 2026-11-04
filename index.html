@@ -32,6 +32,7 @@
         <button type="button" class="icon-btn" data-mute></button>
         <button type="button" class="icon-btn" data-voice></button>
         <button type="button" class="icon-btn" data-bigtext>A+</button>
+        <button type="button" class="icon-btn" id="boardOpen" data-i18n="board"></button>
         <a class="icon-btn" href="results.html" data-click data-i18n="results"></a>
         <a class="icon-btn" href="organiser.html" data-click data-i18n="organiser"></a>
         <a class="icon-btn" href="settings.html" data-click data-i18n="settings"></a>
@@ -83,6 +84,38 @@
         <div class="runner-grid" id="grid"></div>
       </section>
     </main>
+  </div>
+
+  <!-- Live leaderboard (TV view of the main screen; departures keep running) -->
+  <section class="board" id="board" hidden>
+    <header class="board-head">
+      <div class="brand">
+        <span class="presents" data-i18n="board_title"></span>
+        <h1 class="title">La Backyard <span class="o">des</span> <span class="l">Chicoufs</span></h1>
+      </div>
+      <div class="board-clock">
+        <div class="caption" id="bCaption"></div>
+        <div class="big-number" id="bBig">--:--</div>
+        <div class="caption" id="bInfo"></div>
+      </div>
+      <button type="button" class="btn outline" id="boardClose" data-i18n="board_back"></button>
+    </header>
+    <div class="board-body">
+      <div class="board-list" id="bList"></div>
+      <aside class="board-side stack-s">
+        <h2 class="section-label"><span data-i18n="latest_arrivals"></span></h2>
+        <div class="stack-s" id="bEvents"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Arrival celebration (full screen, a couple of seconds) -->
+  <div class="celebrate" id="celebrate" hidden>
+    <div class="confetti" id="confetti"></div>
+    <div class="cel-loop tag" id="celLoop"></div>
+    <div class="cel-name" id="celName"></div>
+    <div class="cel-time" id="celTime"></div>
+    <div class="tags cel-ms" id="celMs"></div>
   </div>
 
   <!-- Arrival / choice panel (filled by app.js) -->
