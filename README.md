@@ -17,6 +17,9 @@ Plain HTML, CSS and vanilla JavaScript. No build step, no backend. All data stay
 |-------------------|--------------------------------------------------------|-------|
 | `index.html`      | Main tablet screen: runner cards, clock, arrival flow   | none  |
 | `organiser.html`  | Dashboard: edit runners, history, next departure       | `TMB` |
+| `tv.html`         | Big timer, loop number and next start, for a TV        | none  |
+| `bibs.html`       | Blank race bibs to print, opened from the organiser page | `TMB` |
+| `slides.html`     | The 13-slide briefing, opened from the organiser page  | `TMB` |
 | `settings.html`   | Start time, runners, loop limit, distances, language, codes | `TMB` |
 | `results.html`    | Standings, race totals, everyone's medal               | none  |
 
@@ -50,7 +53,7 @@ Codes are not case sensitive.
   for 10 seconds. Undo puts the runner back exactly as before (refused if a departure happened since).
 - **Voice announcements** (VOIX button): the time left every 30 seconds in the last 5 minutes
   ("Départ dans 4 minutes 30", "… une minute", "… 30 secondes"), then 10 s,
-  "Partez !", who is eliminated, "Ana, boucle 3, grande boucle, en 42 minutes 13", abandons, and
+  "5, 4, 3, 2, 1", "Partez !", who is eliminated, "Ana, boucle 3, grande boucle, en 42 minutes 13", abandons, and
   "Course terminée". It uses the tablet's built-in voice and works offline. The mute button silences it too.
 - **A+ button**: makes everything 20% bigger. It's remembered.
 - **Arrival celebration**: every arrival shows a full-screen "BOUCLE 3 ! · Grande boucle", the runner's
@@ -111,6 +114,33 @@ and when the race is over a **"Voir les médailles"** button appears under the c
   turns the full-screen celebration on or off.
 - Locks itself after 15 minutes without a touch, or with the Lock button.
 
+## TV screen
+
+Open `tv.html` on the TV (or a computer plugged into it). It shows the time left, the loop number,
+the next start and the time. It turns orange for the last 5 minutes and shows DÉPART at each start.
+
+- **It isn't linked to the tablet** (no backend). The first time, set the start of loop 1 and the
+  number of loops (8 by default). It then runs by itself, one loop an hour, even after a reload.
+- If an organiser moves a departure, do the same on the TV: *Régler*, then −5 / −1 / +1 / +5 min.
+- **It plays the departure music by itself.** Setting the start time is the one click the browser needs.
+  After a reload it needs one more click (an orange sticker says so).
+- On the tablet itself, with nothing set, it follows the race. Move or tap to show the buttons.
+
+## Race bibs (code `TMB`)
+
+**DOSSARDS** on the organiser page: identical bibs with a blank number and name, to fill in by hand. A5 landscape,
+two per A4 sheet, 14 by default. Print at 100 %, in colour, cut along the dotted line and pin through the circles.
+
+## Slides (code `TMB`)
+
+**PRÉSENTATION** on the organiser page opens the briefing: 13 slides, in French or English.
+
+- Next / previous: tap the right / left side of the slide, swipe, arrow keys, space or a clicker.
+- Full screen: the ⛶ button or `F`. `Esc` or the ✕ (move or tap to show it) leaves.
+- The last slide plays the song from the start, on repeat, during the questions. It fades out when you leave the slide.
+- Texts are the `dk…` keys in `js/i18n.js`. The course shape, toilet spots and direction arrows are in `js/course.js`.
+- The slides stay open: the 15-minute auto-lock is off on this page only.
+
 ## Settings (code `TMB`)
 
 - Start date and time (only before the first departure).
@@ -118,6 +148,8 @@ and when the race is over a **"Voir les médailles"** button appears under the c
 - Event: place, edition (e.g. "Édition #1") and *message du jour* for the home page (any time).
   The place and edition also appear on the medals.
 - Loop limit (empty = no limit, can change at any time), loop distances, default language.
+- Volume: one bar for the departure music, one for the voice. Letting go plays a sample. Saved on this
+  device only: set the TV's on the TV.
 - Change both access codes.
 - Danger zone: reset the race (keeps runners and settings) or erase everything.
 
@@ -134,8 +166,8 @@ To try it on your computer first, serve the folder (opening `index.html` straigh
 but offline mode and sounds need a server):
 
 ```sh
-python3 -m http.server 8000
-# then open http://localhost:8000
+python3 -m http.server 8123
+# then open http://localhost:8123
 ```
 
 ## Tablet setup (do this the day before)
@@ -199,14 +231,17 @@ at the bottom of `js/sound.js`:
 | Setting         | Now                                  | Meaning                                        |
 |-----------------|--------------------------------------|------------------------------------------------|
 | `file`          | `sounds/Exit Music (For A Film).mp3` | The song                                       |
-| `leadSeconds`   | `240`                                | Starts 4:00 before each departure (GO = 4:00 in the song) |
-| `fadeAtSeconds` | `245`                                | Starts fading out at 4:05 in the song          |
+| `leadSeconds`   | `230`                                | Starts 3:50 before each departure (1 min before = 2:50 in the song, GO = 3:50) |
+| `fadeAtSeconds` | `235`                                | Starts fading out at 3:55 in the song (5 s after GO) |
 | `fadeSeconds`   | `3`                                  | Length of the fade                             |
 
-- The song is lined up with the departure: if the app opens 2 minutes before, it starts at 2:00 in.
+- The song is lined up with the departure: if the app opens 2 minutes before, it starts at 1:50 in.
   If an organiser moves the departure, the song jumps to match.
-- The mute button stops it. It needs the usual **one tap** after opening the app.
-- It only plays on the main screen, not while the organiser or settings page is open.
+- The mute button stops it. Browsers want **one tap** each time a page is opened: an orange
+  "Touche l'écran" sticker shows while the music is still blocked.
+- It plays on the TV, the main screen, the organiser page and the settings page, not on the slides (except the last one, see Slides).
+  If the TV and the tablet are in the same room, mute one of them: they aren't linked, so they would echo.
+- The **Musique** box on the organiser page says what the music is doing, or why it isn't playing, and has a test button.
 - To change the song, replace the file and update `file` in `BY.MUSIC` and the matching line in the
   `SOUNDS` list in `sw.js` (spaces written as `%20`), then bump `CACHE`.
 
@@ -222,7 +257,7 @@ at the bottom of `js/sound.js`:
 | Undo time                    | `UNDO_MS` in `js/app.js` (10 s)                        |
 | Celebration length           | `CELEBRATE_MS` / `CELEBRATE_MILESTONE_MS` in `js/app.js` |
 | Milestones                   | `BY.MILESTONES_KM` / `BY.MILESTONES_LOOPS` in `js/state.js` |
-| Voice speed / volume         | `RATE` / `VOLUME` in `js/voice.js`                     |
+| Voice speed                  | `RATE` in `js/voice.js` (volume: settings page)        |
 | Spoken sentences             | `say_*` keys in `js/i18n.js`                           |
 | Medal GIF: size, speed, length | `SCALE`, `FPS`, `DURATION` at the top of `js/medal.js` |
 | Medal GIF drawing            | `drawFrame()` in `js/medal.js`                         |
@@ -238,8 +273,14 @@ new version, then reload the page twice while online.
 index.html          main tablet screen
 organiser.html      organiser code prompt + dashboard
 settings.html       settings code prompt + settings
+slides.html         briefing slides
+tv.html             TV screen
+bibs.html           printable race bibs
 results.html        standings + medals
 css/style.css       design tokens + components
+css/slides.css      slide layouts + animations
+css/tv.css          TV screen
+css/bibs.css        race bibs + print layout
 js/i18n.js          all FR / EN strings
 js/state.js         data model, localStorage, race rules
 js/clock.js         drift-free countdown + automatic departures
@@ -253,6 +294,10 @@ js/auth.js          SHA-256 code check + 15 min auto-lock
 js/app.js           main screen logic
 js/organiser.js     organiser dashboard logic
 js/settings.js      settings logic
+js/course.js        course shape (from the GPX)
+js/slides.js        slide navigation, course maps
+js/tv.js            TV screen logic
+js/bibs.js          race bib drawing
 sw.js               offline cache (service worker)
 manifest.webmanifest, icon.svg   home-screen install
 sounds/             departure music + optional custom sounds

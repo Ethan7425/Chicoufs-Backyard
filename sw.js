@@ -3,7 +3,7 @@
    Precaches the app shell; caches Google Fonts and sounds the first time
    they load. Bump CACHE when you change files so the tablet picks them up.
    ========================================================================== */
-var CACHE = "backyard-v11";
+var CACHE = "backyard-v23";
 
 var SHELL = [
   "./",
@@ -11,7 +11,13 @@ var SHELL = [
   "organiser.html",
   "settings.html",
   "results.html",
+  "slides.html",
+  "tv.html",
+  "bibs.html",
   "css/style.css",
+  "css/slides.css",
+  "css/tv.css",
+  "css/bibs.css",
   "js/i18n.js",
   "js/state.js",
   "js/sound.js",
@@ -25,6 +31,10 @@ var SHELL = [
   "js/app.js",
   "js/organiser.js",
   "js/settings.js",
+  "js/course.js",
+  "js/slides.js",
+  "js/tv.js",
+  "js/bibs.js",
   "manifest.webmanifest",
   "icon.svg",
 ];
@@ -39,7 +49,8 @@ var SOUNDS = [
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(SHELL).then(function () {
+      // "reload": straight from the server, never an old copy from the browser's own cache.
+      return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); })).then(function () {
         return Promise.all(SOUNDS.map(function (u) { return c.add(u).catch(function () {}); }));
       });
     }).then(function () { return self.skipWaiting(); })
@@ -64,7 +75,8 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(
     caches.open(CACHE).then(function (c) {
       return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
-        var net = fetch(e.request).then(function (res) {
+        // "no-cache": ask the server if the file changed instead of trusting an old copy.
+        var net = (isFont ? fetch(e.request) : fetch(e.request.url, { cache: "no-cache" })).then(function (res) {
           if (res && (res.ok || res.type === "opaque")) c.put(e.request, res.clone());
           return res;
         }).catch(function () { return hit; });

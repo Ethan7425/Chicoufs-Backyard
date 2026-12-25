@@ -1,0 +1,76 @@
+/* ==========================================================================
+   tv.css — the TV screen (tv.html). Sizes follow the screen, so it fills
+   anything from a laptop to a big TV and reads from across the garden.
+   ========================================================================== */
+html.tv-page.big-text body { zoom: 1; }   /* already as big as it gets */
+
+.tv {
+  height: 100vh;
+  height: 100dvh;
+  padding: 4vh 4vw;             /* some TVs cut off the edges */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2vh;
+  overflow: hidden;
+}
+.tv-head, .tv-foot { display: flex; justify-content: space-between; align-items: center; gap: 4vw; }
+.tv .title { font-size: min(3.4vw, 6.4vh); }
+
+.tv-loop {
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-size: min(6vw, 11vh);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: .22em .4em;
+  transform: rotate(-1.5deg);
+}
+.tv-loop small { font-size: .55em; }
+
+.tv-main { text-align: center; }
+.tv-caption { font-family: var(--font-head); font-size: min(2.8vw, 5vh); text-transform: uppercase; color: var(--muted); }
+.tv-time {
+  font-family: var(--font-head);
+  font-size: min(27vw, 50vh);
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tv-time.long { font-size: min(17vw, 46vh); }
+.tv-time.word { font-size: min(14vw, 40vh); text-transform: uppercase; }
+.tv-bar { height: 3vh; border: 2px solid var(--offwhite); }
+.tv-bar i { display: block; height: 100%; background: var(--lime); transform-origin: 0 0; }
+
+/* Last 5 minutes: everything turns orange */
+.tv.soon .tv-time { color: var(--orange); }
+.tv.soon .tv-bar i, .tv.soon .tv-loop { background: var(--orange); }
+
+.tv-foot span { display: block; font-weight: 800; font-size: min(1.7vw, 3vh); letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.tv-foot b { display: block; font-family: var(--font-head); font-weight: 400; font-size: min(6vw, 11vh); line-height: 1.05; color: var(--offwhite); font-variant-numeric: tabular-nums; }
+.tv-foot div:last-child { text-align: right; }
+
+/* A departure: the whole screen flips to orange for a few seconds */
+.tv.go { background: var(--orange); }
+.tv.go .tv-time, .tv.go .tv-caption, .tv.go .title, .tv.go .title span, .tv.go .tv-foot span, .tv.go .tv-foot b { color: var(--ink); }
+.tv.go .tv-loop { background: var(--ink); color: var(--orange); }
+.tv.go .tv-bar { visibility: hidden; }
+
+.tv-tools { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); display: flex; gap: var(--gap-s); visibility: hidden; }
+.tv-tools > * { background: var(--bg); }
+.show-tools .tv-tools { visibility: visible; }
+html.tv-page:not(.show-tools) .tv { cursor: none; }
+.tv-when { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; }
+
+@media (max-width: 860px) and (orientation: portrait) {
+  .tv-head { flex-direction: column; align-items: flex-start; }
+  .tv .title { font-size: 6vw; }
+  .tv-loop { font-size: 13vw; }
+  .tv-caption, .tv-foot span { font-size: 3.6vw; }
+  .tv-foot b { font-size: 11vw; }
+  .tv-tools { bottom: 18vh; }
+}

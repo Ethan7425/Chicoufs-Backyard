@@ -95,8 +95,8 @@ BY.sound = (function () {
         .then(function (buf) { if (buf) { raw[action] = buf; decodeAll(); } })
         .catch(function () { /* missing file: generated sound */ });
     });
-    // Browsers only allow audio after a user gesture: unlock on first touch.
-    ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+    // Browsers only allow audio after a user gesture.
+    BY.sound.GESTURES.forEach(function (ev) {
       window.addEventListener(ev, unlock, { passive: true, capture: true });
     });
   }
@@ -170,6 +170,10 @@ BY.sound = (function () {
     preload: preload, play: play, toggle: toggle,
     /* Shared with BY.music: the unlocked audio context (null until first touch). */
     context: function () { return ctx; },
+    unlock: unlock,
+    /* What counts as a gesture. For a finger it's the release (pointerup,
+       touchend, click), not the press: a mouse works with both. */
+    GESTURES: ["pointerdown", "pointerup", "touchend", "click", "keydown"],
   };
 })();
 
@@ -180,87 +184,170 @@ BY.sound = (function () {
    ========================================================================== */
 BY.MUSIC = {
   file: "sounds/Exit Music (For A Film).mp3",
-  leadSeconds: 240,   // start 4:00 before each departure (so GO = 4:00 in the song)
-  fadeAtSeconds: 245, // start fading at 4:05 in the song (5 s after GO)
+  leadSeconds: 230,   // start 3:50 before each departure (1 min before = 2:50 in the song, GO = 3:50)
+  fadeAtSeconds: 235, // start fading at 3:55 in the song (5 s after GO)
   fadeSeconds: 3,     // fade length
 };
 
 BY.music = (function () {
   var el = null;          // <audio> element, playing from a blob URL (works offline, seekable)
   var gain = null;        // Web Audio gain node, used for the fade (iPads ignore el.volume)
-  var unlocked = false;
+  var plain = false;      // page opened from disk: no Web Audio for the song, el.volume instead
+  var unlocked = false;   // the browser lets us play
   var playingFor = null;  // departure timestamp the song is playing for
   var fading = false;
+  var fadeTimer = null;
+  var lastSeek = 0;       // when the song was last (re)positioned
+  var tip = null;         // "tap to turn the music on" button
 
-  function load() {
+  /** Load the song and follow the race clock. Call once per page, after BY.boot.
+      nextStart (optional): function giving the next departure in ms, for a page
+      with its own schedule (the TV). */
+  function attach(nextStart) {
     if (!window.fetch || typeof Audio === "undefined") return;
+    // iPad: play even when the side switch / control centre is on silent.
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ }
     fetch(encodeURI(BY.MUSIC.file))
       .then(function (r) { return r.ok ? r.blob() : null; })
-      .then(function (blob) {
-        if (!blob) return;
-        el = new Audio();
-        el.preload = "auto";
-        el.src = URL.createObjectURL(blob);
-      })
-      .catch(function () { /* no music file: stay silent */ });
-    ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
-      window.addEventListener(ev, unlock, { passive: true });
+      .then(function (blob) { if (blob) setSong(URL.createObjectURL(blob)); })
+      .catch(function () {
+        // Opened straight from the folder (file://): fetch is refused, <audio> isn't.
+        plain = true;
+        setSong(encodeURI(BY.MUSIC.file));
+      });
+    BY.sound.GESTURES.forEach(function (ev) {
+      window.addEventListener(ev, unlock, { passive: true, capture: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) BY.sound.unlock(); });
+    // The volume bar moved, here or in another tab: follow it straight away.
+    BY.onChange(function () { if (el && unlocked && !el.paused && !fading) setVolume(level()); });
+    BY.clock.on("tick", function (e) {
+      var target = nextStart ? nextStart() : e.target;
+      checkOutput();
+      update(e.now, target);
+      teaserTick();
+      showTip(target);
     });
   }
 
-  /* Browsers only let audio start by itself after a touch: on the first touch,
-     play and pause the element silently so later plays are allowed. */
+  function setSong(src) {
+    el = new Audio();
+    el.preload = "auto";
+    el.addEventListener("error", function () { el = null; }); // no music file: stay silent
+    el.src = src;
+    unlock(); // works without a touch if the browser already trusts the site, or after an early tap
+  }
+
+  /* The volume chosen in the settings, 0 to 1. Squared, because ears hear
+     loudness that way: the middle of the bar sounds like half as loud. */
+  function level() { return Math.pow(BY.state.config.musicVolume / 100, 2); }
+
+  /* Set the song's volume (0 to 1), straight away or over some seconds. */
+  var rampTimer = null;
+  function setVolume(v, seconds) {
+    clearInterval(rampTimer);
+    if (plain) {
+      if (!seconds) { el.volume = v; return; }
+      var from = el.volume, t0 = Date.now();
+      rampTimer = setInterval(function () {
+        var k = Math.min(1, (Date.now() - t0) / (seconds * 1000));
+        if (el) el.volume = from + (v - from) * k;
+        if (k === 1) clearInterval(rampTimer);
+      }, 50);
+      return;
+    }
+    var now = BY.sound.context().currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(seconds ? gain.gain.value : v, now);
+    if (seconds) gain.gain.linearRampToValueAtTime(v, now + seconds);
+  }
+
+  /* Browsers only let audio start by itself after a gesture: play and pause the
+     element silently so later plays are allowed. Tried again on every gesture
+     until it works. */
   function unlock() {
-    if (unlocked || !el) return;
+    BY.sound.unlock();
     var ctx = BY.sound.context();
-    if (!ctx) return; // BY.sound creates the context on the same touch; retry next time
+    if (unlocked || !el || !ctx) return;
     try {
-      if (!gain) {
+      if (!gain && !plain) {
         gain = ctx.createGain();
         ctx.createMediaElementSource(el).connect(gain);
         gain.connect(ctx.destination);
       }
-      gain.gain.value = 0;
+      setVolume(0);
+      var done = function () {
+        if (unlocked) return;
+        unlocked = true;
+        el.pause();
+      };
       var p = el.play();
-      var done = function () { if (!playingFor) el.pause(); unlocked = true; };
-      if (p && p.then) p.then(done).catch(function () {}); else done();
+      if (p && p.then) p.then(done).catch(function () { /* not allowed yet */ }); else done();
     } catch (e) { /* ignore */ }
+  }
+
+  function running() {
+    if (plain) return true;
+    var ctx = BY.sound.context();
+    return !!ctx && ctx.state === "running";
+  }
+
+  /* The audio clock always moves while sound can come out. If it stands still,
+     the browser says "playing" but the computer's sound output is stuck. */
+  var stuck = false, seenTime = -1, seenAt = 0;
+  function checkOutput() {
+    var ctx = BY.sound.context();
+    if (!ctx || ctx.state !== "running") { stuck = false; seenAt = 0; return; }
+    if (ctx.currentTime !== seenTime || !seenAt) { seenTime = ctx.currentTime; seenAt = Date.now(); stuck = false; }
+    else if (Date.now() - seenAt > 3000) stuck = true;
+  }
+
+  /* Say it on screen when no music can come out. */
+  function showTip(nextTarget) {
+    var blocked = !!el && BY.state.config.soundOn && (nextTarget != null || teasing) && (!unlocked || !running() || stuck);
+    if (!tip) {
+      if (!blocked) return;
+      tip = document.createElement("button");
+      tip.type = "button";
+      tip.className = "music-tip";
+      document.body.appendChild(tip);
+    }
+    tip.hidden = !blocked;
+    tip.textContent = BY.t(stuck ? "mu_stuck" : "music_tap");
   }
 
   function stop() {
     playingFor = null;
     fading = false;
+    clearTimeout(fadeTimer);
     if (el) { try { el.pause(); } catch (e) { /* ignore */ } }
   }
 
   function startAt(target, offset) {
-    var ctx = BY.sound.context();
     playingFor = target;
     fading = false;
+    lastSeek = Date.now();
+    clearTimeout(fadeTimer);
+    var refused = function () { playingFor = null; unlocked = false; };
     try {
-      gain.gain.cancelScheduledValues(ctx.currentTime);
-      gain.gain.setValueAtTime(1, ctx.currentTime);
+      setVolume(level());
       el.currentTime = Math.max(0, offset);
       var p = el.play();
-      if (p && p.catch) p.catch(function () { playingFor = null; });
-    } catch (e) { playingFor = null; }
+      if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") refused(); });
+    } catch (e) { refused(); }
   }
 
   function fadeOut() {
-    var ctx = BY.sound.context();
     fading = true;
-    try {
-      gain.gain.cancelScheduledValues(ctx.currentTime);
-      gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + BY.MUSIC.fadeSeconds);
-    } catch (e) { /* ignore */ }
-    setTimeout(stop, BY.MUSIC.fadeSeconds * 1000 + 100);
+    try { setVolume(0, BY.MUSIC.fadeSeconds); } catch (e) { /* ignore */ }
+    fadeTimer = setTimeout(stop, BY.MUSIC.fadeSeconds * 1000 + 100);
   }
 
-  /** Called on every clock tick with the time and the upcoming departure (ms). */
+  /* Called on every clock tick with the time and the upcoming departure (ms). */
   function update(now, nextTarget) {
-    if (!el || !gain || !unlocked) return;
+    if (!el || !unlocked) return;
     if (!BY.state.config.soundOn) { if (playingFor) stop(); return; }
+    if (!running()) { BY.sound.unlock(); return; } // e.g. after a call or a locked screen
 
     var lead = BY.MUSIC.leadSeconds * 1000;
     var afterGo = (BY.MUSIC.fadeAtSeconds - BY.MUSIC.leadSeconds) * 1000;
@@ -272,7 +359,11 @@ BY.music = (function () {
         else stop();
         return;
       }
-      if (!fading && now >= playingFor + afterGo) fadeOut();
+      if (fading) return;
+      if (now >= playingFor + afterGo) { fadeOut(); return; }
+      // Interrupted or out of step with the clock: put the song back in place.
+      var expected = (lead - (playingFor - now)) / 1000;
+      if ((el.paused || Math.abs(el.currentTime - expected) > 1) && now - lastSeek > 3000) startAt(playingFor, expected);
       return;
     }
 
@@ -282,13 +373,64 @@ BY.music = (function () {
     }
   }
 
+  /* The song from its first second, on repeat, for as long as it's on (last
+     slide). Turning it off fades it out. */
+  var teasing = false, rewind = false;
+  function teaser(on) {
+    if (on === teasing) return;
+    teasing = on;
+    if (on) { rewind = true; teaserTick(); }
+    else if (el && !el.paused) fadeOut();
+  }
+  function teaserTick() {
+    if (!teasing || !el || !unlocked || !running()) return;
+    if (!BY.state.config.soundOn) { if (!el.paused) el.pause(); return; } // goes on from here when unmuted
+    if (!rewind && !el.paused) return;
+    clearTimeout(fadeTimer);
+    fading = false;
+    try {
+      if (rewind) el.currentTime = 0;
+      rewind = false;
+      el.loop = true;
+      setVolume(level());
+      var p = el.play();
+      if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") unlocked = false; });
+    } catch (e) { /* tried again on the next tick */ }
+  }
+
+  /** Play 8 seconds from 2:50, to check the sound (organiser page). */
+  function preview() {
+    if (!el || !unlocked || playingFor || !BY.state.config.soundOn) return;
+    clearTimeout(fadeTimer);
+    try {
+      setVolume(level());
+      el.currentTime = BY.MUSIC.leadSeconds - 60;
+      var p = el.play();
+      if (p && p.catch) p.catch(function () { unlocked = false; });
+    } catch (e) { return; }
+    fadeTimer = setTimeout(stop, 8000);
+  }
+
+  /** What the music is doing, in words: { ok, text } (organiser page). */
+  function explain() {
+    var target = BY.nextDepartureTs();
+    var say = function (ok, key, vars) { return { ok: ok, text: BY.t(key, vars) }; };
+    if (!BY.state.config.soundOn) return say(false, "mu_muted");
+    if (!el) return say(false, "mu_nofile");
+    if (!unlocked || !running()) return say(false, "music_tap");
+    if (stuck) return say(false, "mu_stuck");
+    if (playingFor) return say(true, "mu_playing", { t: BY.fmtDuration(Math.floor(el.currentTime) * 1000) });
+    if (target == null) return say(false, BY.raceOver() ? "mu_over" : "mu_nostart");
+    return say(true, "mu_wait", { t: BY.fmtDuration(target - Date.now() - BY.MUSIC.leadSeconds * 1000) });
+  }
+
   /* Current status, handy for debugging in the browser console. */
   function status() {
     return {
       loaded: !!el, unlocked: unlocked, playingFor: playingFor, fading: fading,
-      time: el ? el.currentTime : null, volume: gain ? gain.gain.value : null,
+      time: el ? el.currentTime : null, volume: plain && el ? el.volume : gain ? gain.gain.value : null,
     };
   }
 
-  return { load: load, update: update, stop: stop, status: status };
+  return { attach: attach, stop: stop, status: status, preview: preview, teaser: teaser, explain: explain };
 })();

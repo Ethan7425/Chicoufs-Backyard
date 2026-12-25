@@ -585,10 +585,11 @@
   }
 
   /* Spoken countdown: the time left at every VOICE_MARKS second (every 30 s
-     in the last 5 minutes, then 10 s), then GO and who is out. Marks are
+     in the last 5 minutes, then 10 s), then 5 4 3 2 1, GO and who is out. Marks are
      checked on every clock tick, from the target time, so none is missed or
      repeated; a mark more than 3 s late (tablet asleep) is skipped. */
   var VOICE_MARKS = [300, 270, 240, 210, 180, 150, 120, 90, 60, 30, 10];
+  var VOICE_COUNT = 5;   // from here, every second is counted out loud
   var spoken = {}, spokenFor = null;
   function voiceTick(e) {
     if (e.target == null) return;
@@ -598,6 +599,7 @@
       if (!spoken[m] && left <= m && left > m - 3) { spoken[m] = true; BY.voice.say(timeLeftText(m)); }
       else if (left <= m - 3) spoken[m] = true;
     });
+    if (left >= 1 && left <= VOICE_COUNT && !spoken[left]) { spoken[left] = true; BY.voice.say(String(left), true); }
   }
 
   /* "Départ dans 4 minutes 30." / "Départ dans une minute." / "Départ dans 30 secondes." */
@@ -611,7 +613,7 @@
   var pendingOut = [];
   function announce(step) {
     if (step === 0) {
-      BY.voice.say(BY.t("say_go"));
+      BY.voice.say(BY.t("say_go"), true);
       if (pendingOut.length) {
         BY.voice.say(BY.t(pendingOut.length === 1 ? "say_elim_1" : "say_elim_n", { names: BY.voice.list(pendingOut) }));
       }
@@ -644,9 +646,7 @@
     if (wasOver === false && over) setTimeout(function () { BY.voice.say(BY.t("say_over")); }, 1500);
     wasOver = over;
   });
-  // Departure music (main screen only).
-  BY.clock.on("tick", function (e) { BY.music.update(e.now, e.target); });
   BY.boot(render);
-  BY.music.load();
+  BY.music.attach(); // departure music
   render();
 })();

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr" class="tv-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>TV · La Backyard des Chicoufs</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tv.css">
+</head>
+<body>
+  <main class="tv" id="tv">
+    <header class="tv-head">
+      <h1 class="title">La Backyard <span class="o">des</span> <span class="l">Chicoufs</span></h1>
+      <div class="tv-loop" id="tLoop"></div>
+    </header>
+
+    <div class="tv-main">
+      <div class="tv-caption" id="tCaption"></div>
+      <div class="tv-time" id="tTime">--:--</div>
+      <div class="tv-bar" id="tBar"><i id="tFill"></i></div>
+    </div>
+
+    <footer class="tv-foot">
+      <div><span id="tNextLabel"></span><b id="tNext">--:--</b></div>
+      <div><span data-i18n="tv_now"></span><b id="tNow">--:--</b></div>
+    </footer>
+  </main>
+
+  <!-- Shown for a moment after a move, a tap or a key -->
+  <nav class="tv-tools" id="tTools">
+    <div class="toggle-group" data-lang-toggle>
+      <button type="button" data-lang="fr">FR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button type="button" class="icon-btn" data-mute></button>
+    <button type="button" class="icon-btn" id="tSetup" data-i18n="tv_setup"></button>
+    <button type="button" class="icon-btn" id="tFull">⛶</button>
+    <a class="icon-btn" href="index.html" data-i18n="back_home"></a>
+  </nav>
+
+  <!-- Start time of this screen -->
+  <div class="sheet-backdrop" id="backdrop" hidden></div>
+  <aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+    <div class="sheet-head"><h2 class="runner-name" data-i18n="tv_setup"></h2>
+      <button type="button" class="btn outline" id="tClose" data-i18n="close"></button></div>
+    <p class="note" data-i18n="tv_note"></p>
+    <form class="stack-s" id="tForm">
+      <label class="field-label" for="tDate" data-i18n="tv_first"></label>
+      <div class="tv-when">
+        <input class="input" type="date" id="tDate" required>
+        <input class="input" type="time" id="tStart" required>
+      </div>
+      <label class="field-label" for="tCount" data-i18n="tv_count"></label>
+      <input class="input" type="number" min="1" max="99" id="tCount" required>
+      <button class="btn lime block" type="submit" data-i18n="set"></button>
+    </form>
+    <div class="stack-s" id="tShift">
+      <span class="field-label" data-i18n="tv_shift"></span>
+      <div class="seg">
+        <button class="btn outline" type="button" data-shift="-5">−5 min</button>
+        <button class="btn outline" type="button" data-shift="-1">−1 min</button>
+        <button class="btn outline" type="button" data-shift="1">+1 min</button>
+        <button class="btn outline" type="button" data-shift="5">+5 min</button>
+      </div>
+    </div>
+    <button class="btn outline block" type="button" id="tFollow" data-i18n="tv_follow"></button>
+  </aside>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/tv.js"></script>
+</body>
+</html>

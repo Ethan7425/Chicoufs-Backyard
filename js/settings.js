@@ -35,6 +35,14 @@
     if (document.activeElement !== $("sBig")) $("sBig").value = c.distances.big;
     if (document.activeElement !== $("sSmall")) $("sSmall").value = c.distances.small;
 
+    // Volume bars
+    ["Music", "Voice"].forEach(function (k) {
+      var v = c[k.toLowerCase() + "Volume"];
+      $("s" + k + "Vol").value = v;
+      $("s" + k + "Vol").style.setProperty("--v", v + "%");
+      $("s" + k + "Val").textContent = v + " %";
+    });
+
     // Participants
     var list = BY.state.participants;
     $("sCount").textContent = String(list.length);
@@ -74,6 +82,28 @@
     });
     BY.sound.play("saved");
     BY.flash($("sEventMsg"), BY.t("saved"), true);
+  });
+
+  /* ------------------------------------------------------------------------
+     Volume: saved while the bar moves, a sample plays when it's released
+     ------------------------------------------------------------------------ */
+  ["Music", "Voice"].forEach(function (k) {
+    var bar = $("s" + k + "Vol");
+    bar.addEventListener("input", function () {
+      BY.update(function (s) { s.config[k.toLowerCase() + "Volume"] = Number(bar.value); });
+    });
+    // Both events: "change" (keyboard) doesn't fire when the level ends up the same.
+    var last = 0;
+    ["pointerup", "change"].forEach(function (ev) { bar.addEventListener(ev, sample); });
+    function sample() {
+      if (Date.now() - last < 300) return;
+      last = Date.now();
+      var c = BY.state.config;
+      if (!c.soundOn) { BY.flash($("sVolMsg"), BY.t("mu_muted"), false); return; }
+      if (k === "Music") { BY.music.preview(); return; }
+      if (!c.voiceOn) { BY.flash($("sVolMsg"), BY.t("voice_is_off"), false); return; }
+      BY.voice.say(BY.t("say_in", { t: BY.t("t_min_1") }), true);
+    }
   });
 
   /* ------------------------------------------------------------------------
@@ -182,6 +212,7 @@
      ------------------------------------------------------------------------ */
   BY.onChange(render);
   BY.boot(render);
+  BY.music.attach();
   BY.auth.gate({
     area: "settings",
     hashKey: "settingsCodeHash",

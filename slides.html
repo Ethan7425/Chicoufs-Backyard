@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr" class="deck-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Présentation · La Backyard des Chicoufs</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/slides.css">
+</head>
+<body>
+  <div class="page deck">
+    <header class="topbar">
+      <h1 class="title title-sm">La Backyard <span class="o">des</span> <span class="l">Chicoufs</span></h1>
+      <div class="controls">
+        <div class="toggle-group" data-lang-toggle>
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn" data-mute></button>
+        <a class="icon-btn" href="organiser.html" data-click data-i18n="organiser"></a>
+      </div>
+    </header>
+
+    <!-- Code prompt (same code and same unlock as the organiser page) -->
+    <section class="lock stack" id="lock">
+      <div class="info-box">
+        <h2 data-i18n="code_title_org"></h2>
+      </div>
+      <form class="stack-s" autocomplete="off">
+        <input class="input input-code" type="password" inputmode="text" autocapitalize="characters"
+               autocomplete="off" spellcheck="false" data-i18n-ph="code_placeholder">
+        <button class="btn lime block" type="submit" data-i18n="unlock"></button>
+        <p class="msg"></p>
+      </form>
+    </section>
+
+    <main id="content" hidden>
+      <div class="stage" id="stage">
+        <!-- 1 -->
+        <section class="slide s-title" hidden>
+          <div class="s-body">
+            <div class="s-col">
+              <span class="stk lime r1 in-pop" style="--d:100" data-i18n="dk1_stk"></span>
+              <h2 class="s-logo"><span class="in-left" style="--d:200">La Backyard</span><span class="orange in-left" style="--d:300">des</span><span class="lime in-left" style="--d:400">Chicoufs</span></h2>
+              <div class="in-up" style="--d:600"><p class="s-sub">Backyard Full Loop</p><p class="s-note" data-i18n="dk1_tag"></p></div>
+            </div>
+            <div class="map" data-map="full"></div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 2 -->
+        <section class="slide s-what" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk2_h"></h2>
+            <div class="s-fill what">
+              <div><span class="stk cream r1 in-pop" style="--d:200" data-i18n="dk2_a"></span></div><p class="in-left" style="--d:320" data-i18n="dk2_a_t"></p>
+              <div><span class="stk lime r2 in-pop" style="--d:450" data-i18n="dk2_b"></span></div><p class="in-left" style="--d:570" data-i18n="dk2_b_t"></p>
+              <div><span class="stk orange r3 in-pop" style="--d:700" data-i18n="dk2_c"></span></div><p class="in-left" style="--d:820" data-i18n="dk2_c_t"></p>
+            </div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 3 -->
+        <section class="slide s-course" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk3_h"></h2>
+            <div class="s-fill course">
+              <div class="map" data-map="full"></div>
+              <div class="box legend in-up" style="--d:300">
+                <div><span class="stk lime r1 in-pop" style="--d:500" data-i18n="dk_ribbons"></span></div>
+                <ul><li><i class="sq"></i><span data-i18n="dk3_start"></span></li><li><i>💩</i><span data-i18n="dk3_wc"></span></li><li><i class="ln"></i><span data-i18n="dk3_full"></span></li></ul>
+                <p class="s-note" data-i18n="dk3_note"></p>
+              </div>
+            </div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 4 -->
+        <section class="slide s-points" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk4_h"></h2>
+            <div class="s-fill two">
+              <div class="block orange in-pop" style="--d:150"><b>Grande boucle</b><span data-i18n="dk4_big_km"></span><strong data-i18n="dk4_2"></strong></div>
+              <div class="block lime in-pop" style="--d:350"><b>Petite boucle</b><span data-i18n="dk4_small_km"></span><strong data-i18n="dk4_1"></strong></div>
+            </div>
+            <p class="s-note in-up" style="--d:650" data-i18n="dk4_note"></p>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 5 -->
+        <section class="slide s-loops" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk5_h"></h2>
+            <div class="s-fill course">
+              <div class="map" data-map="split"></div>
+              <div class="pair">
+                <div class="box lime in-up" style="--d:300"><h3 data-i18n="dk5_out"></h3><p data-i18n="dk5_out_t"></p><strong data-i18n="dk5_out_km"></strong></div>
+                <div class="box orange in-up" style="--d:1300"><h3 data-i18n="dk5_in"></h3><p data-i18n="dk5_in_t"></p><strong data-i18n="dk5_in_km"></strong></div>
+              </div>
+            </div>
+            <p class="s-note caps in-up" style="--d:2200" data-i18n="dk5_sum"></p>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 6 -->
+        <section class="slide s-choice" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk6_h"></h2>
+            <div class="s-fill bells">
+              <div class="bell"><span class="stk orange r1 in-pop" style="--d:200" data-i18n="dk6_big"></span><p class="in-up" style="--d:300"><span data-i18n="dk6_bell"></span> 1</p></div>
+              <span class="arrow in-left" style="--d:380">→</span>
+              <div class="bell"><span class="stk lime r2 in-pop" style="--d:500" data-i18n="dk6_small"></span><p class="in-up" style="--d:600"><span data-i18n="dk6_bell"></span> 2</p></div>
+              <span class="arrow in-left" style="--d:680">→</span>
+              <div class="bell"><span class="stk lime r3 in-pop" style="--d:800" data-i18n="dk6_small"></span><p class="in-up" style="--d:900"><span data-i18n="dk6_bell"></span> 3</p></div>
+              <span class="arrow in-left" style="--d:980">→</span>
+              <div class="bell"><span class="stk orange r2 in-pop" style="--d:1100" data-i18n="dk6_big"></span><p class="in-up" style="--d:1200"><span data-i18n="dk6_bell"></span> 4</p></div>
+            </div>
+            <p class="s-shout lime in-pop" style="--d:1500" data-i18n="dk6_main"></p>
+            <p class="s-note in-up" style="--d:1750" data-i18n="dk6_note"></p>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 7 -->
+        <section class="slide s-together" hidden>
+          <div class="s-body">
+            <div><span class="stk orange r1 in-pop" style="--d:100" data-i18n="dk_ribbons"></span></div>
+            <p class="s-head in-left" style="--d:250" data-i18n="dk7_h"></p>
+            <h2 class="huge lime"><span class="in-left" style="--d:400" data-i18n="dk7_a"></span><span class="in-left" style="--d:550" data-i18n="dk7_b"></span></h2>
+            <p class="s-note in-up" style="--d:900" data-i18n="dk7_note"></p>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 8 -->
+        <section class="slide s-who" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk8_h"></h2>
+            <div class="s-fill two">
+              <div class="box cream in-up" style="--d:150"><h3>Noah</h3><ul><li class="in-left" style="--d:400" data-i18n="dk8_n1"></li><li class="in-left" style="--d:520" data-i18n="dk8_n2"></li><li class="in-left" style="--d:640" data-i18n="dk8_n3"></li></ul></div>
+              <div class="box lime in-up" style="--d:300"><h3>Ethan</h3><ul><li class="in-left" style="--d:760" data-i18n="dk8_e1"></li><li class="in-left" style="--d:880" data-i18n="dk8_e2"></li></ul></div>
+            </div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 9 -->
+        <section class="slide s-bell" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk9_h"></h2>
+            <div class="s-fill two">
+              <div class="box cream in-ring" style="--d:200"><h3 data-i18n="dk9_ring"></h3><p data-i18n="dk9_ring_t"></p></div>
+              <div class="block lime in-ring" style="--d:700"><h3 data-i18n="dk9_hit"></h3><p data-i18n="dk9_hit_t"></p></div>
+            </div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 10 -->
+        <section class="slide s-fun" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk10_h"></h2>
+            <div class="s-fill fun">
+              <span class="stk cream r1 in-pop" style="--d:200" data-i18n="dk10_a"></span>
+              <span class="stk orange r2 in-pop" style="--d:450" data-i18n="dk10_b"></span>
+              <span class="stk lime r3 in-pop" style="--d:700" data-i18n="dk10_c"></span>
+            </div>
+            <p class="s-line in-up" style="--d:1100"><span data-i18n="dk10_x"></span> <span class="lime" data-i18n="dk10_y"></span></p>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 11 -->
+        <section class="slide s-safety" hidden>
+          <div class="s-body">
+            <div class="s-top"><h2 class="s-head in-left" style="--d:0" data-i18n="dk11_h"></h2><span class="stk orange r2 in-pop" style="--d:300">Attention</span></div>
+            <div class="s-fill rules">
+              <p class="box cream in-left" style="--d:250" data-i18n="dk11_a"></p>
+              <p class="box cream in-left" style="--d:420" data-i18n="dk11_b"></p>
+              <p class="box cream in-left" style="--d:590" data-i18n="dk11_c"></p>
+              <p class="box cream in-left" style="--d:760" data-i18n="dk11_d"></p>
+            </div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 12 -->
+        <section class="slide s-lost" hidden>
+          <div class="s-body">
+            <h2 class="s-head in-left" style="--d:0" data-i18n="dk12_h"></h2>
+            <div class="s-fill lost">
+              <p class="huge lime in-pop" style="--d:250" data-i18n="dk12_call"></p>
+              <p class="s-note in-up" style="--d:600" data-i18n="dk12_t"></p>
+              <div class="num"><span class="stk orange r1 in-pop" style="--d:850" data-i18n="dk12_num"></span><span class="in-left" style="--d:1300" data-i18n="dk12_know"></span></div>
+            </div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+        </section>
+        <!-- 13 -->
+        <section class="slide s-thanks" hidden>
+          <div class="s-body">
+            <div class="s-col">
+              <h2 class="huge lime" id="dThanks"></h2>
+              <div><span class="stk orange r1 in-pop" style="--d:900" data-i18n="dk13_for"></span></div>
+              <div><span class="stk cream r2 in-pop" style="--d:1300" data-i18n="dk13_q"></span></div>
+            </div>
+            <div class="map" data-map="runners"></div>
+          </div>
+          <footer data-i18n="dk_footer"></footer>
+          <div class="burst" id="dBurst" aria-hidden="true"></div>
+        </section>
+        <div class="wipe" id="wipe" aria-hidden="true"></div>
+      </div>
+
+      <nav class="deck-nav">
+        <button type="button" class="icon-btn" id="dPrev">←</button>
+        <div class="deck-dots" id="dDots"></div>
+        <span class="deck-count" id="dCount"></span>
+        <button type="button" class="icon-btn" id="dNext">→</button>
+        <button type="button" class="icon-btn" id="dFull">⛶</button>
+      </nav>
+      <button type="button" class="icon-btn deck-exit" id="dExit">✕</button>
+    </main>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/course.js"></script>
+  <script src="js/slides.js"></script>
+</body>
+</html>

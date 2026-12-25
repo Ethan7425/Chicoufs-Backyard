@@ -63,6 +63,8 @@ BY.defaultState = function () {
       settingsCodeHash: BY.DEFAULT_SETTINGS_HASH,
       soundOn: true,
       voiceOn: true,      // spoken announcements
+      musicVolume: 100,   // departure music, 0 to 100
+      voiceVolume: 100,   // spoken announcements, 0 to 100
       bigText: false,     // A+ bigger text
       location: "",       // shown on the home page and the medals
       edition: "",        // e.g. "Édition #1"
@@ -149,8 +151,11 @@ BY.raceStarted = function () { return BY.state.departures.length > 0; };
 
 BY.activeCount = function () { return BY.state.participants.filter(BY.isActive).length; };
 
-/** Race is over once it has started and nobody is still in. */
-BY.raceOver = function () { return BY.raceStarted() && BY.activeCount() === 0; };
+/** Race is over once it has started and nobody is still in. With no runners
+    added at all, the clock just keeps giving a departure every hour. */
+BY.raceOver = function () {
+  return BY.raceStarted() && BY.state.participants.length > 0 && BY.activeCount() === 0;
+};
 
 /** Timestamp (ms) of the scheduled departure following the last one, ignoring overrides. */
 BY.scheduledNextTs = function () {

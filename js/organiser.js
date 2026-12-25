@@ -25,6 +25,9 @@
     $("oLoop").textContent = BY.nextDepartureNumber();
     $("oLeft").textContent = BY.activeCount() + " / " + BY.state.participants.length;
     $("oStart").textContent = BY.fmtClock(BY.ts(BY.state.config.startTime));
+    var music = BY.music.explain();
+    $("oMusic").textContent = music.text;
+    $("oMusic").style.color = music.ok ? "" : "var(--orange)";
   }
 
   function renderDepartures() {
@@ -74,6 +77,8 @@
       setNext(base + Number(b.getAttribute("data-shift")) * 60000);
     });
   });
+
+  $("oMusicTest").addEventListener("click", function () { BY.music.preview(); });
 
   $("oReset").addEventListener("click", function () {
     BY.update(function (s) { s.nextOverride = null; });
@@ -289,6 +294,7 @@
   BY.onChange(renderAll);
   BY.clock.on("tick", renderClock);
   BY.boot(renderAll);
+  BY.music.attach(); // so a changed departure is heard straight away
 
   BY.auth.gate({
     area: "org",

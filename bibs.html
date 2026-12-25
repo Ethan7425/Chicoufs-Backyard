@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Dossards · La Backyard des Chicoufs</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/bibs.css">
+</head>
+<body>
+  <div class="page stack">
+    <header class="topbar">
+      <div class="brand">
+        <span class="presents" data-i18n="bibs"></span>
+        <h1 class="title title-sm">La Backyard <span class="o">des</span> <span class="l">Chicoufs</span></h1>
+      </div>
+      <div class="controls">
+        <div class="toggle-group" data-lang-toggle>
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn" data-mute></button>
+        <a class="icon-btn" href="organiser.html" data-click data-i18n="organiser"></a>
+      </div>
+    </header>
+
+    <!-- Code prompt -->
+    <section class="lock stack" id="lock">
+      <div class="info-box">
+        <h2 data-i18n="code_title_org"></h2>
+        <p data-i18n="auto_lock_note"></p>
+      </div>
+      <form class="stack-s" autocomplete="off">
+        <input class="input input-code" type="password" inputmode="text" autocapitalize="characters"
+               autocomplete="off" spellcheck="false" data-i18n-ph="code_placeholder">
+        <button class="btn lime block" type="submit" data-i18n="unlock"></button>
+        <p class="msg"></p>
+      </form>
+    </section>
+
+    <main class="bib-layout" id="content" hidden>
+      <aside class="info-box stack-s">
+        <h2 data-i18n="bib_print"></h2>
+        <label class="field"><span data-i18n="bib_count"></span>
+          <input class="input" type="number" min="1" max="100" step="1" inputmode="numeric" id="bCount" value="14"></label>
+        <p id="bSheets"></p>
+        <button class="btn lime block" type="button" id="bPrint" data-i18n="bib_print"></button>
+        <p class="note" data-i18n="bib_note"></p>
+      </aside>
+      <!-- On screen: one bib. On paper: all of them, two per A4 sheet. -->
+      <div class="bibs" id="bibs"></div>
+    </main>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/bibs.js"></script>
+</body>
+</html>

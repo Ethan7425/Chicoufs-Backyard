@@ -79,7 +79,8 @@ BY.auth = (function () {
 
   /**
    * Protect a page section behind a code.
-   * opts: { area, hashKey, titleKey, lockEl, contentEl, onUnlock, onLock }
+   * opts: { area, hashKey, titleKey, lockEl, contentEl, onUnlock, onLock, keepOpen }
+   * keepOpen: never auto-lock while the page is open (a slide can stay up for long).
    * The unlock survives a reload (sessionStorage) until 15 min of inactivity.
    */
   function gate(opts) {
@@ -124,7 +125,7 @@ BY.auth = (function () {
 
     // Check for inactivity every few seconds.
     setInterval(function () {
-      if (unlocked && Date.now() - last() > IDLE_MS) { clear(); BY.sound.play("lock"); show(false); }
+      if (unlocked && !opts.keepOpen && Date.now() - last() > IDLE_MS) { clear(); BY.sound.play("lock"); show(false); }
     }, 5000);
 
     var lockBtn = opts.contentEl.querySelector("[data-lock]");

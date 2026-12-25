@@ -1,0 +1,30 @@
+/* ==========================================================================
+   bibs.css — race bibs (bibs.html). A bib is A5 landscape, 210 × 148.5 mm,
+   the usual race size: two fit on an A4 sheet, one above the other.
+   ========================================================================== */
+.bib-layout { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: var(--gap-l); align-items: start; }
+.bibs { min-width: 0; }
+.bib { display: block; width: 100%; max-width: 210mm; background: #fff; }
+.bib + .bib { display: none; }
+.bib text { font-family: var(--font-head); text-transform: uppercase; }
+
+@media (max-width: 860px) { .bib-layout { grid-template-columns: 1fr; } }
+
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { background: #fff; min-height: 0; }
+  html.big-text body { zoom: 1; }
+  .topbar, .bib-layout aside, .lock, .music-tip { display: none; }
+  .page { max-width: none; padding: 0; }
+  .page, .bib-layout { display: block; }
+  .bib, .bib + .bib {
+    display: block;
+    width: 210mm;
+    max-width: none;
+    height: 148.4mm;             /* a hair under half a sheet: never spills over */
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .bib:nth-child(2n):not(:last-child) { break-after: page; }
+}

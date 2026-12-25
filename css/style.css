@@ -659,6 +659,23 @@ html.no-scroll, html.no-scroll body { overflow: hidden; }
 .msg.ok { color: var(--lime); }
 .msg.err { color: var(--orange); }
 
+/* Volume bars: flat, filled up to --v */
+.vol-label { display: flex; justify-content: space-between; }
+.range {
+  --c: var(--orange);
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: var(--touch);
+  margin: 0;
+  background: linear-gradient(var(--c), var(--c)) 0 50% / var(--v, 100%) 14px no-repeat, linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 14px no-repeat;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range.lime { --c: var(--lime); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; background: var(--offwhite); }
+.range::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: var(--offwhite); }
+
 /* Code prompt (lock screen) */
 .lock {
   max-width: 460px;
@@ -727,6 +744,24 @@ html.no-scroll, html.no-scroll body { overflow: hidden; }
 
 /* A+ : everything 20% bigger (the layout reflows, nothing overlaps) */
 html.big-text body { zoom: 1.2; }
+
+/* The browser is blocking the departure music: tap anywhere to allow it */
+.music-tip {
+  position: fixed;
+  left: var(--gap-l);
+  bottom: var(--gap-l);
+  z-index: 70;
+  min-height: var(--touch);
+  max-width: calc(100vw - 2 * var(--gap-l));
+  padding: 2mm 4mm;
+  background: var(--orange);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 12pt;
+  text-transform: uppercase;
+  text-align: left;
+  transform: rotate(-1deg);
+}
 
 /* --------------------------------------------------------------------------
    16c. Undo bar (bottom of the main screen, 10 s after an action)

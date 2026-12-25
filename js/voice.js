@@ -9,7 +9,6 @@ window.BY = window.BY || {};
 BY.voice = (function () {
   var synth = window.speechSynthesis;
   var RATE = 1.0;   // speaking speed (0.5 – 2)
-  var VOLUME = 1.0; // 0 – 1
 
   /* Pick the best voice for the current language. */
   function pickVoice(lang) {
@@ -24,12 +23,15 @@ BY.voice = (function () {
   function unlock() {
     if (!synth) return;
     try { var u = new SpeechSynthesisUtterance(""); u.volume = 0; synth.speak(u); } catch (e) { /* ignore */ }
-    window.removeEventListener("pointerdown", unlock);
+    TOUCHES.forEach(function (ev) { window.removeEventListener(ev, unlock); });
   }
-  window.addEventListener("pointerdown", unlock, { passive: true });
+  // The release of a finger, not the press: that's what browsers accept.
+  var TOUCHES = ["pointerup", "touchend", "click", "keydown"];
+  TOUCHES.forEach(function (ev) { window.addEventListener(ev, unlock, { passive: true }); });
 
-  /** Say a sentence. Queued after anything already being said. */
-  function say(text) {
+  /** Say a sentence. Queued after anything already being said, unless `now`
+      is true: then it cuts in (the last seconds must land on time). */
+  function say(text, now) {
     if (!synth || !text || !BY.state) return;
     var c = BY.state.config;
     if (!c.voiceOn || !c.soundOn) return;
@@ -40,7 +42,8 @@ BY.voice = (function () {
       var v = pickVoice(lang);
       if (v) u.voice = v;
       u.rate = RATE;
-      u.volume = VOLUME;
+      u.volume = c.voiceVolume / 100; // set in the settings
+      if (now && (synth.speaking || synth.pending)) synth.cancel();
       synth.speak(u);
     } catch (e) { /* ignore */ }
   }

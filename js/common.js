@@ -142,6 +142,17 @@ function syncChrome() {
 /* Offline support. Only works over http(s), e.g. GitHub Pages or localhost. */
 function registerServiceWorker() {
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    // On your own computer: always the files on disk, never a saved copy.
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.unregister(); }).catch(function () {});
+      return;
+    }
+    // A new version just took over: show it now, unless someone is using the page.
+    if (navigator.serviceWorker.controller) {
+      var used = false;
+      ["pointerdown", "keydown"].forEach(function (ev) { window.addEventListener(ev, function () { used = true; }, { passive: true }); });
+      navigator.serviceWorker.addEventListener("controllerchange", function () { if (!used) location.reload(); });
+    }
     navigator.serviceWorker.register("sw.js").catch(function () { /* offline cache unavailable */ });
   }
 }

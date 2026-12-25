@@ -1,0 +1,253 @@
+/* ==========================================================================
+   slides.css — the briefing slides (slides.html).
+   The slide is always 128 × 72rem (16:9): 1rem is a slide unit that grows with
+   the screen, so every slide looks the same on a phone, the tablet or a TV.
+   Around the slide, the page uses the normal components of style.css.
+   ========================================================================== */
+html.deck-page {
+  --deck-w: min(100vw - 2 * var(--gap-l), (100dvh - 190px) * 16 / 9);
+  font-size: calc(var(--deck-w) / 128);
+}
+html.deck-page.presenting { --deck-w: min(100vw, 100dvh * 16 / 9); overflow: hidden; }
+html.deck-page.big-text body { zoom: 1; }   /* slides already fill the screen */
+
+.deck { max-width: none; display: flex; flex-direction: column; gap: var(--gap-s); }
+.deck .topbar { align-items: center; }
+
+/* --------------------------------------------------------------------------
+   1. Stage: slide colours and font (from the slide spec)
+   -------------------------------------------------------------------------- */
+.stage {
+  --lime: #c8ff2e;
+  --orange: #ff5b1f;
+  --offwhite: #f2efe6;
+  --muted: #a8a39a;
+  position: relative;
+  width: 128rem;
+  height: 72rem;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--offwhite);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.6rem;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+html:not(.presenting) .stage { outline: 2px solid var(--rule); }
+.stage p, .stage h2, .stage h3, .stage ul { margin: 0; padding: 0; }
+.stage .lime { color: var(--lime); }
+.stage .orange { color: var(--orange); }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 4.8rem;                /* 0.5 inch */
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+.slide footer { font-size: 1.5rem; line-height: 1.2; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.s-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2.8rem; }
+.s-fill { flex: 1; min-height: 0; }
+
+/* --------------------------------------------------------------------------
+   2. Slide components
+   -------------------------------------------------------------------------- */
+.s-head, .s-shout, .s-line, .s-logo, .huge, .stage h3, .stk {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+  line-height: 1;
+}
+.s-head { font-size: 6.4rem; }
+.s-note { font-size: 2.4rem; color: var(--muted); }
+.s-note.caps { text-transform: uppercase; font-weight: 700; }
+.huge { font-size: 19rem; line-height: .88; letter-spacing: -.05em; }
+
+.stk {
+  display: inline-block;
+  padding: .35em .5em;
+  font-size: 3.4rem;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.stage .stk { color: var(--ink); }
+.stk.cream { background: var(--offwhite); }
+.stk.lime, .block.lime { background: var(--lime); }
+.stk.orange, .block.orange { background: var(--orange); }
+.r1 { rotate: -2deg; }
+.r2 { rotate: 1.5deg; }
+.r3 { rotate: -1deg; }
+
+.box { border: 2pt solid var(--offwhite); padding: 3rem; }
+.stage .box.lime { border-color: var(--lime); color: var(--offwhite); }
+.stage .box.orange { border-color: var(--orange); color: var(--offwhite); }
+.stage .block { color: var(--ink); padding: 3.6rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2rem; }
+
+/* --------------------------------------------------------------------------
+   3. Course maps (SVG drawn by js/slides.js)
+   -------------------------------------------------------------------------- */
+.map { min-width: 0; min-height: 0; }
+.map svg { width: 100%; height: 100%; display: block; }
+.map path { fill: none; stroke-width: 17; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 1; animation: draw var(--t) linear both; animation-delay: calc(var(--d) * 1ms); }
+.map .o { stroke: var(--orange); }
+.map .l { stroke: var(--lime); }
+.map .dot-l { fill: var(--lime); }
+.map .dot-c { fill: var(--offwhite); }
+.map .arr { fill: var(--offwhite); animation: s-pop 420ms cubic-bezier(.2, .9, .3, 1) both, chase 2400ms ease-out infinite; animation-delay: calc(var(--d) * 1ms), calc(var(--w) * 1ms); }
+.map text { font-size: 92px; text-anchor: middle; dominant-baseline: central; }
+.map text, .map circle, .map .arr { transform-box: fill-box; transform-origin: center; }
+
+/* --------------------------------------------------------------------------
+   4. One layout per slide
+   -------------------------------------------------------------------------- */
+.s-title .s-body { display: grid; grid-template-columns: 62rem 1fr; gap: 3rem; align-items: center; }
+.s-title .s-col { display: flex; flex-direction: column; align-items: flex-start; gap: 4rem; }
+.s-title .map { height: 100%; }
+.s-logo { font-size: 8.6rem; line-height: .95; letter-spacing: -.04em; }
+.s-logo span { display: block; white-space: nowrap; }
+.s-sub { font-size: 3rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+.what { display: grid; grid-template-columns: auto 1fr; align-content: space-evenly; align-items: center; column-gap: 5rem; }
+.what .stk { font-size: 3.8rem; }
+.what p { font-size: 2.8rem; }
+
+.course { display: grid; grid-template-columns: 1fr 42rem; gap: 3rem; }
+.legend { align-self: center; display: flex; flex-direction: column; gap: 3.6rem; }
+.legend .stk { font-size: 2.8rem; }
+.legend ul { list-style: none; display: flex; flex-direction: column; gap: 2.4rem; font-size: 2.2rem; font-weight: 700; text-transform: uppercase; }
+.legend li { display: grid; grid-template-columns: 4rem 1fr; gap: 1.6rem; align-items: center; }
+.legend i { font-style: normal; font-size: 3rem; line-height: 1; text-align: center; }
+.legend .sq { width: 2.6rem; height: 2.6rem; background: var(--lime); justify-self: center; }
+.legend .ln { height: .7rem; background: var(--orange); }
+.legend .s-note { font-size: 1.8rem; }
+
+.s-points .block { display: flex; flex-direction: column; }
+.s-points .block b { font-size: 4.4rem; line-height: 1; text-transform: uppercase; letter-spacing: -.02em; }
+.s-points .block span { margin-top: 1rem; font-size: 3.2rem; }
+.s-points .block strong { margin-top: auto; font-size: 17rem; line-height: .8; letter-spacing: -.05em; text-transform: uppercase; white-space: nowrap; }
+
+.s-loops .pair { display: grid; grid-template-rows: 1fr 1fr; gap: 2.4rem; }
+.s-loops .box { padding: 2.2rem 2.6rem; display: flex; flex-direction: column; justify-content: space-between; }
+.s-loops h3 { font-size: 3.2rem; }
+.s-loops .box p { font-size: 2.1rem; }
+.s-loops .box strong { font-size: 5rem; line-height: 1; text-transform: uppercase; }
+.s-loops .box.lime h3, .s-loops .box.lime strong { color: var(--lime); }
+.s-loops .box.orange h3, .s-loops .box.orange strong { color: var(--orange); }
+
+.bells { display: flex; align-items: center; justify-content: space-between; }
+.bell { text-align: center; }
+.bell .stk { font-size: 5rem; }
+.bell p { margin-top: 2.4rem; font-weight: 700; text-transform: uppercase; }
+.arrow { font-size: 5rem; line-height: 1; margin-bottom: 5.6rem; }
+.s-shout { font-size: 8rem; }
+.s-choice .s-body { gap: 2.4rem; }
+
+.s-together .s-body { justify-content: space-between; gap: 0; }
+.s-together .stk { font-size: 3.6rem; }
+.huge span { display: block; }
+
+.s-who h3 { font-size: 8rem; }
+.s-who .box { padding: 4rem; }
+.s-who .box.lime h3 { color: var(--lime); }
+.s-who ul { margin-top: 4rem; padding-left: 1em; display: flex; flex-direction: column; gap: 2rem; font-size: 3rem; }
+
+.s-bell .box, .s-bell .block { display: flex; flex-direction: column; justify-content: space-between; padding: 4rem; }
+.s-bell h3 { font-size: 9.6rem; letter-spacing: -.04em; white-space: nowrap; }
+.s-bell p { font-size: 3.6rem; font-weight: 700; }
+
+.fun { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-evenly; }
+.fun .stk { font-size: 5.9rem; }
+.fun .stk:nth-child(2) { margin-left: 26rem; }
+.fun .stk:nth-child(3) { margin-left: 8rem; }
+.s-line { font-size: 4rem; }
+
+.s-top { display: flex; justify-content: space-between; align-items: center; }
+.rules { display: grid; grid-template-rows: repeat(4, 1fr); gap: 2rem; }
+.rules .box { padding: 0 3rem; display: flex; align-items: center; font-size: 3.4rem; font-weight: 700; text-transform: uppercase; }
+
+.lost { display: flex; flex-direction: column; justify-content: space-evenly; }
+.lost .huge { font-size: 18rem; white-space: nowrap; }
+.lost .huge:lang(fr) { font-size: 14.5rem; }
+.lost .s-note { font-size: 3.2rem; }
+.lost .stk { font-size: 5rem; }
+.lost .num { display: flex; align-items: center; gap: 4rem; font-size: 3.2rem; font-weight: 700; }
+
+.s-thanks .s-body { display: grid; grid-template-columns: 70rem 1fr; gap: 3rem; align-items: center; }
+.s-thanks .s-col { display: flex; flex-direction: column; gap: 3.6rem; }
+.s-thanks .map { height: 100%; }
+.s-thanks .huge { font-size: 21rem; white-space: nowrap; }
+.s-thanks .huge:lang(en) { font-size: 15.5rem; }
+.s-thanks .huge span { display: inline-block; animation: s-pop 420ms cubic-bezier(.2, .9, .3, 1) both, hop 2600ms ease-in-out infinite; animation-delay: calc(var(--d) * 1ms), calc(var(--w) * 1ms); }
+.s-thanks .stk { font-size: 5.4rem; }
+.burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.burst i { position: absolute; width: 3.4rem; height: 1.6rem; opacity: 0; animation: burst 1900ms cubic-bezier(.1, .7, .3, 1); animation-delay: calc(var(--d) * 1ms); }
+.burst .c0 { background: var(--lime); }
+.burst .c1 { background: var(--orange); }
+.burst .c2 { background: var(--offwhite); }
+
+/* --------------------------------------------------------------------------
+   5. Navigation around the slide
+   -------------------------------------------------------------------------- */
+.deck-nav { width: 128rem; margin: var(--gap-s) auto 0; display: flex; align-items: center; gap: var(--gap-s); }
+.deck-nav .icon-btn { font-family: var(--font-body); font-weight: 800; font-size: 16pt; }
+.deck-nav [disabled] { opacity: .35; }
+.deck-dots { flex: 1; display: flex; gap: 1.5mm; }
+.deck-dots button { flex: 1; height: var(--touch); display: flex; align-items: center; }
+.deck-dots button::before { content: ""; width: 100%; height: 10px; background: var(--rule); transition: height var(--t-fast) ease-out; }
+.deck-dots button.done::before { background: var(--lime); }
+.deck-dots button[aria-current]::before { background: var(--orange); height: 22px; }
+.deck-count { font-family: var(--font-head); font-size: 12pt; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.deck-exit { display: none; }
+
+/* Full screen: the slide and nothing else */
+.presenting body { background-image: none; }
+.presenting .deck { padding: 0; }
+.presenting .topbar, .presenting .deck-nav { display: none; }
+.presenting #content { height: 100dvh; display: grid; place-items: center; }
+.presenting .deck-exit { position: fixed; top: 12px; right: 12px; display: inline-flex; background: var(--bg); visibility: hidden; }
+.presenting.show-exit .deck-exit { visibility: visible; }
+.presenting:not(.show-exit) .stage { cursor: none; }
+
+/* --------------------------------------------------------------------------
+   6. Motion: each slide plays when it appears (--d = delay in ms). Only the map
+      arrows and the last slide keep moving (--w = when that starts).
+   -------------------------------------------------------------------------- */
+.in-pop, .in-left, .in-up, .in-ring { animation: 420ms cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--d) * 1ms); }
+.in-pop { animation-name: s-pop; }
+.in-left { animation-name: s-left; }
+.in-up { animation-name: s-up; }
+.in-ring { animation-name: s-ring; animation-duration: 900ms; transform-origin: 50% 0; }
+@keyframes s-pop { 0% { scale: 1.7; opacity: 0; } 60% { scale: .95; opacity: 1; } 100% { scale: 1; } }
+@keyframes s-left { from { translate: -6rem 0; opacity: 0; } }
+@keyframes s-up { from { translate: 0 4rem; opacity: 0; } }
+@keyframes s-ring { 0% { opacity: 0; rotate: 0deg; } 15% { opacity: 1; rotate: 2deg; } 35% { rotate: -1.6deg; } 55% { rotate: 1deg; } 75% { rotate: -.5deg; } 100% { rotate: 0deg; } }
+@keyframes chase { 0% { scale: 1; } 8% { scale: 1.6; } 25%, 100% { scale: 1; } }
+@keyframes hop { 0%, 30%, 100% { translate: 0 0; } 12% { translate: 0 -2.4rem; } 22% { translate: 0 .4rem; } }
+@keyframes burst { 0% { transform: none; opacity: 1; } 65% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Flat colour block that sweeps across between two slides */
+.wipe { position: absolute; inset: 0 -20rem; background: var(--orange); transform: translateX(-120%) skewX(-12deg); pointer-events: none; }
+.wipe.alt { background: var(--lime); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage .map path, .stage .map .arr, .stage .huge span { animation: none; }
+}
+
+@media (max-width: 560px) {
+  html.deck-page { --deck-w: calc(100vw - 8mm); }
+  .deck .topbar { align-items: flex-start; }
+  .deck-count { display: none; }
+  .deck-dots { gap: 1px; }
+}
+
+/* Phone held sideways: leave the height to the slide */
+@media (max-height: 500px) {
+  .deck { padding-top: 2mm; padding-bottom: 2mm; }
+  .deck .title { display: none; }
+  .deck .topbar { justify-content: flex-end; }
+}
